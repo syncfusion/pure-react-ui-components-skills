@@ -10,6 +10,22 @@ This guide covers:
 
 ---
 
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [Step 1: Create a React Project](#step-1-create-a-react-project)
+- [Step 2: Install the Scheduler Package](#step-2-install-the-scheduler-package)
+- [Step 3: Add Theme CSS](#step-3-add-theme-css)
+- [Step 4: Render Your First Scheduler](#step-4-render-your-first-scheduler)
+- [Step 5: Understand the Mental Model](#step-5-understand-the-mental-model)
+- [Step 6: Control Date and View (Optional)](#step-6-control-date-and-view-optional)
+- [Step 7: Next Steps](#step-7-next-steps)
+- [Common Setup Issues](#common-setup-issues)
+- [TypeScript Types](#typescript-types)
+- [What's Included in the Package](#whats-included-in-the-package)
+- [Version & Support](#version--support)
+- [Summary](#summary)
+
 ## Prerequisites
 
 - **Node.js & npm** — A working Node.js environment
@@ -219,7 +235,7 @@ const eventSettings: EventSettings = { dataSource: data };
 - `EndTime` — End datetime (JavaScript `Date` object)
 - Optional: `Description`, `Location`, `IsAllDay`, `RecurrenceRule`, `RecurrenceID`, `RecurrenceException`, etc.
 
-If your data uses different field names, map them in `eventSettings.fields` (see [data-model.md](data-model.md)).
+If your data uses different field names, map them in `eventSettings.fields` (see [event-fields.md](event-fields.md)).
 
 ### 3. Customization is Function Props
 
@@ -329,12 +345,13 @@ Now that you have a working Scheduler:
 |---|---|
 | Configure views (hours, work days, intervals) | [views.md](views.md) |
 | Bind to remote data or load on demand | [events-data.md](events-data.md) |
-| Add CRUD (create, edit, delete events) | [crud-operations.md](crud-operations.md) |
+| Add CRUD (create, edit, delete events) | [crud-external-forms.md](crud-external-forms.md) |
 | Support recurring events | [recurrence.md](recurrence.md) |
 | Group by resources (rooms, staff) | [resources-grouping.md](resources-grouping.md) |
-| Customize editor or quick popup | [customization.md](customization.md) |
-| Add drag-and-drop or context menu | [interactions.md](interactions.md) |
-| Support multiple languages or timezones | [globalization.md](globalization.md) or [timezone.md](timezone.md) |
+| Customize editor or quick popup | [editor-and-popups.md](editor-and-popups.md) |
+| Add drag-and-drop, drag to create, clipboard or context menu | [crud-external-forms.md](crud-external-forms.md), [drag-create-inline-edit.md](drag-create-inline-edit.md), [clipboard.md](clipboard.md), [context-menu.md](context-menu.md) |
+| Show a year planner or fiscal year | [year-views.md](year-views.md) |
+| Support multiple languages or timezones | [globalization-accessibility.md](globalization-accessibility.md) |
 
 ---
 
@@ -358,7 +375,7 @@ const eventSettings: EventSettings = {
 };
 ```
 
-See [data-model.md](data-model.md) for the complete field mapping reference.
+See [event-fields.md](event-fields.md) for the complete field mapping reference.
 
 ### Issue: CSS not loading or styles look broken
 
@@ -387,13 +404,13 @@ See [data-model.md](data-model.md) for the complete field mapping reference.
 
 **Cause:** Locale or timezone not configured.
 
-**Solution:** See [globalization.md](globalization.md) for locale setup or [timezone.md](timezone.md) for timezone handling.
+**Solution:** See [globalization-accessibility.md](globalization-accessibility.md) for locale setup and timezone handling.
 
 ### Issue: Can't edit events / editor doesn't open
 
 **Cause:** CRUD not set up, or editor customization is overriding default behavior.
 
-**Solution:** See [crud-operations.md](crud-operations.md) for how to enable editing.
+**Solution:** See [crud-external-forms.md](crud-external-forms.md) for how to enable editing.
 
 ---
 
@@ -476,4 +493,4 @@ You now have:
 - ✓ Sample data displaying
 - ✓ View switcher functional
 
-Next, configure your specific use case using the reference files linked above. For a complete end-to-end example, see [examples.md](examples.md).
+Next, configure your specific use case using the reference files linked above. For a complete end-to-end example, see [solutions.md](solutions.md).

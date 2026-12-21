@@ -1,4 +1,4 @@
-﻿# Layout and Styling Reference
+# Layout and Styling Reference
 
 Use this guidance for responsive Pure React Chart layout, predictable sizing, consistent spacing, theme-driven colors, and readable visual density. Establish the chart container first, then refine the chart margin, title, legend, axes, series, markers, labels, and annotations.
 
@@ -541,6 +541,8 @@ Reserve a stable panel height while data loads so the page does not jump.
   text-align: center;
 }
 ```
+
+The root `Chart` also accepts `backgroundImage` (an image URL painted behind the chart; default `''`), alongside `background`, `border`, and `margin`.
 
 The root Chart API also exposes `noDataTemplate` for the all-series-empty state. 
 

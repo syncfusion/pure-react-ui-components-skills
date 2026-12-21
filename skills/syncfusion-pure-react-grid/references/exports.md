@@ -1,6 +1,6 @@
 ---
 name: exports
-description: Print, PDF Export, Excel Export hooks for the Syncfusion React Data Grid — `useGridPrint`, `useGridPdfExport`, `useGridExcelExport` with range, customRange, fileName, header/footer config, cell customization, before/after lifecycle, toolbar integration. Load when adding a print button, configuring PDF/Excel exports, customizing per-cell styles in the export, or fetching all data for remote-backed grids.
+description: Print, PDF, Excel, and CSV export hooks and workflows for the Syncfusion React Data Grid, including ranges, file names, headers/footers, customization, lifecycle events, and toolbar/context-menu integration. Load when exporting grid data.
 ---
 
 # Exports — print, PDF, Excel
@@ -276,6 +276,54 @@ await excelExport({
 | `'NewPage'` | Place each grid in its own worksheet (each gets a fresh tab). |
 
 `multipleExport.blankRows` (only meaningful with `'AppendToPage'`) inserts empty rows between grids for visual separation. Only the Excel export hook supports `multipleExport` — print and PDF exports operate on a single grid.
+
+## CSV export
+
+Use `useGridCsvExport({ gridRef })` to obtain `csvExport` and export-state values (`progress`, `isExporting`, and `error`). The hook supports export range selection (`'All'`, `'CurrentPage'`, or `'Custom'` with a zero-based inclusive `customRange`), file naming, and documented header/footer, grouped-record, blob, and lifecycle options.
+
+For a toolbar action, register `ToolbarModule`, add `'CsvExport'` to `toolbar`, and call `csvExport` from `onToolbarItemClick`. For a content-row context menu, register `ContextMenuModule`, enable `contextMenuSettings` with `'CsvExport'`, and call the hook from `onContextMenuClick`.
+
+```tsx
+const gridRef = useRef<GridRef>(null);
+const modules = { ToolbarModule };
+const { csvExport } = useGridCsvExport({ gridRef });
+
+const onToolbarItemClick = async (args: ToolbarClickEvent) => {
+  if (args.item?.id?.includes('_csvexport')) {
+    await csvExport({ range: 'CurrentPage', fileName: 'Orders' });
+  }
+};
+
+<Grid
+  ref={gridRef}
+  dataSource={orders}
+  toolbar={['CsvExport']}
+  onToolbarItemClick={onToolbarItemClick}
+  modules={modules}
+  enableDevMode={false}
+/>;
+```
+
+Import `Grid`, `GridRef`, `ToolbarClickEvent`, `ToolbarModule`, and `useGridCsvExport` from `@syncfusion/react-grid`; import `useRef` from React.
+CSV contains delimited plain text; Excel-specific cell styles, images, and multiple-grid export do not apply.
+
+For a content-row context-menu action, reuse the hook and `gridRef` above:
+
+```tsx
+const contextMenuSettings: ContextMenuSettings = {
+  enabled: true,
+  items: ['CsvExport'],
+};
+const modules = { ToolbarModule, ContextMenuModule };
+const onContextMenuClick = async (args: ContextMenuClickEvent) => {
+  if (args.item?.id?.toLowerCase().includes('csvexport')) {
+    await csvExport({ fileName: 'Orders' });
+  }
+};
+
+```
+
+Pass `contextMenuSettings` and `onContextMenuClick` to the same Grid, and use the combined `modules` map. Import `ContextMenuSettings`, `ContextMenuClickEvent`, and `ContextMenuModule` from `@syncfusion/react-grid` for this option.
 
 ## Constraints & guardrails
 

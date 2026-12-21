@@ -39,6 +39,9 @@ The Pure React `Chart` API documents these events:
 - `onMultiLevelLabelClick`
 - `onPointClick`
 - `onResize`
+- `onScrollChanged`
+- `onScrollEnd`
+- `onScrollStart`
 - `onZoomEnd`
 - `onZoomStart`
 
@@ -77,6 +80,8 @@ const handleMouseMove = (args: ChartMouseEvent): void => {
 </Chart>
 ```
 
+`ChartMouseEvent` fields: `target` (element id string), `x`, `y` (relative to the chart), and `axisData` (`{ [axisName: string]: number }`, the axis value at the pointer).
+
 Read only fields declared by `ChartMouseEvent`. Do not assume that a chart mouse event is identical to a browser or React mouse event.
 
 Keep `onMouseMove` lightweight because it may run frequently while the pointer moves across the chart.
@@ -103,6 +108,8 @@ const handlePointClick = (args: PointClickEvent): void => {
   </ChartSeriesCollection>
 </Chart>
 ```
+
+`PointClickEvent` fields: `seriesIndex`, `pointIndex`, `x`, `y` (relative to the chart), and optional `pageX`, `pageY` (relative to the page).
 
 Use the event's documented series index, point index, position, and pointer-coordinate fields. Do not attach `onPointClick` to `ChartSeries`.
 
@@ -270,7 +277,13 @@ const handleResize = (args: ResizeEvent): void => {
 </Chart>
 ```
 
-The event provides details about the chart size before and after resizing. Use the exact size fields declared by `ResizeEvent`; do not assume direct `args.width` and `args.height` properties.
+`ResizeEvent` exposes `previousSize` and `currentSize` (each with `width` and `height`). Do not assume direct `args.width` and `args.height` properties.
+
+```tsx
+const handleResize = (args: ResizeEvent): void => {
+  console.log(args.previousSize.width, args.currentSize.width);
+};
+```
 
 Avoid unnecessary React state updates on every resize notification.
 
@@ -294,7 +307,9 @@ const handleZoomStart = (
 </Chart>
 ```
 
-Use only fields declared by `ZoomStartEvent`. Do not assume EJ2 zoom argument names or cancellation behavior.
+`ZoomStartEvent` fields: `axisData` (array of `{ axisName, zoomFactor, zoomPosition, axisRange }`) and `cancel` (set `args.cancel = true` to stop the zoom).
+
+Use only fields declared by `ZoomStartEvent`. Do not assume EJ2 zoom argument names.
 
 ## Zoom end
 
@@ -316,7 +331,11 @@ const handleZoomEnd = (
 </Chart>
 ```
 
-The event provides information about the affected axis, zoom factor, zoom position, and visible ranges. Keep the handler lightweight.
+`ZoomEndEvent` fields (all optional): `axisName`, `previousZoomFactor`, `previousZoomPosition`, `currentZoomFactor`, `currentZoomPosition`, `previousVisibleRange`, `currentVisibleRange`, and `blockedBy` (set when the zoom was rejected because it would violate a floor such as `minimumVisiblePoints`). Keep the handler lightweight.
+
+## Scrollbar lazy-loading events
+
+`onScrollStart`, `onScrollChanged`, and `onScrollEnd` receive `ChartScrollEvent` (`axisName`, `axisValueType`, `previousRange`, `currentRange`, `zoomFactor`, `zoomPosition`). They are exported from the package root together with `ChartScrollbar`, `ChartScrollbarProps`, and `ChartScrollRangeProps`. See [zooming-panning.md](./zooming-panning.md) for the full lazy-loading example.
 
 Do not use `onZoomComplete`, `zoomComplete`, or `zooming` unless a future Pure React API explicitly documents them.
 

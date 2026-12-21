@@ -233,6 +233,18 @@ export default function App() {
 }
 ```
 
+## Template placement and arguments
+
+| Property | Where to set it | Receives |
+| --- | --- | --- |
+| `eventTemplate` | Each view (`DayView`, `WeekView`, `WorkWeekView`, `MonthView`, ...) | The lower-case event model (`props.subject`, `props.startTime`, `props.location`); custom data fields keep their original names |
+| `dateHeader` | Scheduler | Date header props |
+| `cellHeader` | `MonthView` | Cell header props |
+| `cell` | Scheduler or `MonthView` | `type` (for example `'monthCell'`) and `date` |
+| `headerIndent` | Scheduler | `timeScale` (`TimeScaleProps`: `enable`, `interval`, `slotCount`) |
+| `resourceHeader` | Scheduler (every view) or a single view | `resourceData` and `resource` |
+| `noEventsTemplate` | `AgendaView` | Nothing; pass `undefined` to fall back to the default message |
+
 ## Customizing the header bar — `header` / `SchedulerHeader`
 
 The scheduler's header bar (toolbar) manages navigation and view switching. The `header` property accepts a function returning a `SchedulerHeader` component, giving full control over the toolbar's structure — reorder default items, insert custom React nodes (buttons, images), or restyle standard navigation controls.

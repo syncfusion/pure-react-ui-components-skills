@@ -60,14 +60,17 @@ The official `ChartDataLabelProps` API documents these properties:
 - `enableRotation`: boolean; default `false`
 - `fill`: CSS color string; default `"transparent"`
 - `font`: `ChartFontProps`; default includes `color: ""`, `fontFamily: ""`, `fontSize: ""`, `fontStyle: "Normal"`, `fontWeight: ""`, and `opacity: 1`
-- `format`: string or `null`; default `""`
+- `format`: string or `null`; default `null`
 - `formatter`: `(index: number, text: string) => string | boolean`; default `null`
 - `intersectMode`: `"None" | "Hide" | "Rotate90"`; default `"Hide"`
-- `labelField`: string or `null`; default `""`
+- `labelField`: string or `null`; default `null`
 - `margin`: `{ left, right, top, bottom }`; default `5` on each side
 - `opacity`: number; default `1`
 - `position`: data-label position; default `"Auto"`
-- `rotationAngle`: rotation angle used when rotation is enabled
+- `rotationAngle`: rotation angle used when rotation is enabled; default `0`
+- `showZero`: boolean; default `true`; set `false` to skip labels for `0` values
+- `textAlign`: `"Left" | "Center" | "Right"`; default `"Center"`
+- `template`: `(props: ChartDataLabelTemplateProps) => JSX.Element | null`; default `undefined` (see JSX templates)
 - `visible`: boolean controlling label rendering
 
 Use exact property names. In particular, use `fontSize` inside `font`, not `size`.
@@ -225,7 +228,7 @@ Do not assume the formatter receives a point object. The verified signature is `
 
 ## Conditional labels
 
-Use `formatter` rather than an unverified JSX template callback when conditional output is required.
+Use `formatter` for conditional text output; use `template` when custom JSX is needed.
 
 ```tsx
 const showSelectedLabels = (
@@ -566,9 +569,9 @@ Correct:
 />
 ```
 
-### Assuming template support
+### Misusing template
 
-Do not use a JSX `template` callback unless it appears in the current public `ChartDataLabelProps` API. Use `labelField`, `format`, or `formatter` instead.
+`template` is supported on `ChartDataLabelProps`. It must return a JSX element or `null` (not a string), and its argument has only `x`, `y`, `label`, `seriesIndex`, and `pointIndex`.
 
 ## Validation checklist
 
@@ -587,7 +590,7 @@ Before returning a data-label implementation:
 11. Use `fontSize`, not `size`, inside `font`.
 12. Use `enableRotation` with `rotationAngle`.
 13. Use only `None`, `Hide`, or `Rotate90` for `intersectMode`.
-14. Do not assume JSX-template support.
+14. Use `template` only as `(props) => JSX.Element | null`.
 15. Do not use an unverified standalone stack-label pattern.
 16. Ensure every imported symbol is used.
 17. Emit valid, unescaped TSX.

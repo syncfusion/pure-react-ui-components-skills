@@ -243,7 +243,7 @@ Selection zoom, mouse-wheel zoom, pinch zoom, and direct panning are pointer-ori
 
 The zoom settings API documents accessibility configuration and toolbar items for Zoom In, Zoom Out, Pan, and Reset. Test actual toolbar keyboard operation with the installed package.
 
-Do not invent keyboard shortcuts or undocumented imperative methods such as `chartRef.current.zoom()` and `resetZoom()`.
+Use only the keys listed in [Built-in keyboard support](#built-in-keyboard-support), and do not use undocumented imperative methods such as `chartRef.current.zoom()` and `resetZoom()`.
 
 ## Point drill-down
 
@@ -267,11 +267,37 @@ const openPointDetails = (args: PointClickEvent): void => {
 
 A pointer event alone is not proof that drill-down is keyboard accessible. Test built-in point navigation and provide an equivalent external control if the workflow requires guaranteed keyboard access.
 
-## Do not publish unverified shortcuts
+## Built-in keyboard support
 
-Keyboard commands may vary by package version, chart type, enabled features, browser, and focused element. Do not document shortcuts such as `Alt + J`, arrow-key navigation, `Ctrl + Plus`, or `R` unless those commands are present in the current Pure React documentation and have been tested against the installed version.
+These keys are handled by the chart source (`src/chart/layout/LayoutContext.tsx`, `src/pie-chart/layout/LayoutContext.tsx`, `src/chart/renderer/Zooming/scrollbarUtils.tsx`). Keys act on the focused chart, so keep `accessibility.focusable` at `true`.
 
-Use behavior-based guidance instead:
+**Chart (Cartesian)**
+
+| Key | Behavior |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move through title, series, legend items and zoom toolbar; while zoomed, `Tab` is captured by the chart |
+| `ArrowUp` / `ArrowDown` | Next / previous point in the focused series |
+| `ArrowRight` / `ArrowLeft` | Next / previous series (when a point is focused); next / previous legend item (when a legend item is focused) |
+| `Enter` / `Space` | Toggle the focused legend item, or select the focused point when `ChartSelection` is configured |
+| `Escape` | Dismiss the tooltip and hide the trackball |
+| `Ctrl` + `+` / `Ctrl` + `-` | Zoom in / out (needs `selectionZoom`, `pinchZoom` or `mouseWheelZoom` on `ChartZoomSettings`) |
+| Arrow keys (while zoomed) | Pan the zoomed axes |
+| `R` (while zoomed) | Reset zoom |
+| `Ctrl` + `P` | Default browser print is suppressed while the chart is focused; no chart print runs (call `print(chart)` from your own button) |
+| Scrollbar thumb: `ArrowLeft`/`ArrowRight` (horizontal), `ArrowUp`/`ArrowDown` (vertical), `PageUp`/`PageDown`, `Home`, `End` | Move the visible range when `ChartZoomSettings enableScrollbar` is on; `PageUp`/`PageDown` move by one zoom factor, `Home`/`End` jump to the ends |
+
+**PieChart**
+
+| Key | Behavior |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Move to slices and legend items; shows the tooltip or highlight for the focused slice |
+| `ArrowUp` / `ArrowRight`, `ArrowDown` / `ArrowLeft` | Next / previous slice, or next / previous legend item; on the legend paging arrows, `ArrowRight` / `ArrowLeft` switch between page up and page down |
+| `Enter` / `Space` | Toggle the focused legend item, or select the focused slice when `PieChartSelection` is configured |
+| `Escape` | Dismiss the tooltip |
+
+The key set can still change between versions, so verify against the installed package. Do not copy shortcuts such as `Alt + J` from EJ2.
+
+Use behavior-based guidance as well:
 
 1. Tab to the chart and its interactive controls.
 2. Confirm the focus outline is visible.

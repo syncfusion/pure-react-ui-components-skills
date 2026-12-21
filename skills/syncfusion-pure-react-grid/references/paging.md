@@ -143,3 +143,4 @@ ARIA labels for the pager can be overridden through `L10n.load` keys `currentPag
 - For accessibility keyboard mapping & ARIA, see `references/accessibility.md`.
 - For globalization keys (currentPageLabel etc.), see `references/globalization.md`.
 - For server-side data wiring, see `references/data-binding.md`.
+- For Tree Grid paging modes, see [treegrid/paging.md](./treegrid/paging.md).

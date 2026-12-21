@@ -2,6 +2,17 @@
 
 Context menus enable users to perform quick actions on cells (creating events) and events (editing, deleting) through right-click (desktop) or long-press (touch) interactions. The Scheduler integrates seamlessly with Syncfusion's `ContextMenu` component to provide a natural, desktop-like workflow.
 
+## Contents
+
+- [Overview](#overview)
+- [Setting up context menu](#setting-up-context-menu)
+- [Detecting click context (cell vs event)](#detecting-click-context-cell-vs-event)
+- [Handling menu actions](#handling-menu-actions)
+- [Rendering menu items](#rendering-menu-items)
+- [Complete example](#complete-example)
+- [Styling context menu](#styling-context-menu)
+- [Related APIs](#related-apis)
+
 ## Overview
 
 The context menu is externally rendered and attached to the Scheduler container. When the user right-clicks or long-presses:

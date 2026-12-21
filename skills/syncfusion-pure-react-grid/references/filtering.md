@@ -1,6 +1,6 @@
 ---
 name: filtering
-description: All filtering modes and operators for the Syncfusion React Data Grid — FilterBar (default), Menu, Excel, CheckBox, custom filters, programmatic filterByColumn/clearFilter, and per-column filter UI (TextBox/NumericTextBox/DatePicker, custom filterTemplate, expressions). Load when the user asks about filters, search-as-you-type, multi-criteria filters, Excel-style checkboxes, or dynamic filter UI.
+description: Filtering modes and operators for the Syncfusion React Data Grid — FilterBar, Menu, Excel, CheckBox, advanced rules, date ranges, DateTimePicker, and programmatic filtering. Load when configuring column filters, nested rules, or date-based filtering.
 ---
 
 # Filtering
@@ -385,6 +385,74 @@ useEffect(() => { debounced?.(searchTerm); }, [searchTerm]);
 | Numeric column filter | `Column.filter.filterBarType: FilterBarType.NumericTextBox` |
 | Date range | `Menu` plus two `columns` with `greaterThanOrEqual` + `lessThanOrEqual` |
 | Locked column | `Column.allowFilter={false}` |
+
+## Advanced filtering
+
+Advanced filtering provides a visual rule-builder dialog and an inline expression editor for grouped AND/OR rules. Both interfaces use the same rules and stay synchronized. Register `InlineFilterModule`, set `enableAdvancedFilter={true}`, and enable `inlineFilterSettings.enabled` for the inline editor. Use `advancedFilterRule` to apply initial rules. The inline settings also support action buttons, hidden-field suggestions, and rendering into a custom container.
+
+The documented toolbar integration additionally registers `AdvancedFilterModule`. Advanced filtering can be combined with the existing column-filter UI; keep the two filter workflows distinct in application controls.
+
+```tsx
+const modules = { FilterModule, InlineFilterModule, AdvancedFilterModule, ToolbarModule };
+const initialRule: RuleGroup = {
+  condition: 'and',
+  rules: [{ field: 'status', operator: 'equal', value: 'Open', type: 'string' }],
+};
+
+<Grid
+  dataSource={orders}
+  enableAdvancedFilter={true}
+  inlineFilterSettings={{ enabled: true }}
+  advancedFilterRule={initialRule}
+  filterSettings={{ enabled: true }}
+  toolbar={['Filter']}
+  modules={modules}
+  enableDevMode={false}
+>
+  <Columns>
+    <Column field="status" />
+  </Columns>
+</Grid>
+```
+
+Import `RuleGroup` from `@syncfusion/react-querybuilder`; register `FilterModule`, `InlineFilterModule`, `AdvancedFilterModule`, and `ToolbarModule` for this combined setup. `orders` must contain the `status` field.
+
+## Date and date-time filters
+
+For date ranges in the Filter Bar, use `FilterBarType.DateRangePicker` on `Date` or `DateOnly` columns. Configure built-in, custom, or combined presets with `enablePreset`, `params.presetMode` (`Default`, `Custom`, or `Both`), and `params.presets`. In Excel and Menu filter modes, the documented date-range operation uses the `Between` operator.
+
+For date-and-time values, use `FilterBarType.DateTimePicker` with a `ColumnType.DateTime` column. Its `filter.params` can configure DateTimePicker options such as `min`, `max`, `placeholder`, and `format`.
+
+```tsx
+const customPresets = [
+  { label: 'First Quarter', start: new Date(2026, 0, 1), end: new Date(2026, 2, 31) },
+];
+
+<Columns>
+  <Column
+    field="CreatedDate"
+    type={ColumnType.Date}
+    filter={{
+      filterBarType: FilterBarType.DateRangePicker,
+      enablePreset: true,
+      params: { presetMode: 'Both', presets: customPresets },
+    }}
+  />
+  <Column
+    field="DepartureTime"
+    type={ColumnType.DateTime}
+    filter={{
+      filterBarType: FilterBarType.DateTimePicker,
+      params: {
+        min: new Date(2026, 0, 1),
+        max: new Date(2026, 11, 31),
+        placeholder: 'Choose date and time',
+        format: 'dd/MM/yyyy hh:mm a',
+      },
+    }}
+  />
+</Columns>
+```
 
 ## Constraints & guardrails
 

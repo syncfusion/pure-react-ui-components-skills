@@ -2,6 +2,19 @@
 
 Load events dynamically based on the active view's date range rather than loading the entire dataset at once. This approach significantly optimizes performance and reduces memory consumption, especially with large event datasets.
 
+## Contents
+
+- [Overview](#overview)
+- [Two implementation approaches](#two-implementation-approaches)
+- [Server-side filtering](#server-side-filtering)
+- [Handling data changes](#handling-data-changes)
+- [Performance considerations](#performance-considerations)
+- [Complete example with onDataRequest](#complete-example-with-ondatarequest)
+- [Comparing approaches](#comparing-approaches)
+- [Related APIs](#related-apis)
+
+For per-resource lazy loading in grouped views, see [virtualization.md](virtualization.md).
+
 ## Overview
 
 Load-on-Demand fetches only the events that fall within the currently visible date range. When users navigate to a different date or switch views, the Scheduler automatically requests the appropriate subset of data.

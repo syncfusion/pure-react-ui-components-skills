@@ -347,6 +347,36 @@ export default function DateTimeAxisChart() {
 <ChartPrimaryXAxis valueType="DateTime" skeleton="short" skeletonType="Time" />
 ```
 
+## DateTimeCategory axis
+
+Use `valueType="DateTimeCategory"` when the x values are dates but each data point must take one equal-width slot, so dates missing from the data (weekends, holidays) leave no visual gap. Label formatting works like DateTime (`ChartAxisLabel format`, `skeleton`, `skeletonType`, `intervalType`, `interval`, and `indexed`).
+
+```tsx
+import {
+  Chart,
+  ChartAxisLabel,
+  ChartPrimaryXAxis,
+  ChartSeries,
+  ChartSeriesCollection,
+} from "@syncfusion/react-charts";
+
+const data = [
+  { x: new Date(2025, 0, 2), y: 42 },
+  { x: new Date(2025, 0, 3), y: 48 },
+  { x: new Date(2025, 0, 6), y: 45 },
+  { x: new Date(2025, 0, 10), y: 59 },
+];
+
+<Chart>
+  <ChartPrimaryXAxis valueType="DateTimeCategory" rangePadding="None">
+    <ChartAxisLabel format="MMM d, yyyy" />
+  </ChartPrimaryXAxis>
+  <ChartSeriesCollection>
+    <ChartSeries dataSource={data} xField="x" yField="y" type="Line" />
+  </ChartSeriesCollection>
+</Chart>
+```
+
 ## Common errors
 
 ### Using Category for irregular dates

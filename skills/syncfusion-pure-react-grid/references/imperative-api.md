@@ -1,6 +1,6 @@
 ---
 name: imperative-api
-description: Consolidates every method on the Grid imperative handle (`GridRef`) for the Syncfusion React Data Grid — sort, filter, search, paging, selection (row/cell/checkbox), editing (add/edit/delete/save/cancel/setCellValue/setRowData), columns (getColumns/getColumnByField/resize/reorder/openColumnChooser), autofill (applyFill), clipboard (copy/cut/paste), data (refresh), streaming (currentViewData). Load when wiring command buttons, custom toolbar actions, context-menu handlers, or external state into a grid.
+description: Consolidates methods on the Grid imperative handle (`GridRef`) for the Syncfusion React Data Grid — sort, filter, search, find/highlight, paging, selection, editing, columns, autofill, clipboard, and data. Load when wiring command buttons, custom toolbar actions, context-menu handlers, or external state into a grid.
 ---
 
 # Imperative API (`GridRef`)
@@ -71,6 +71,33 @@ gridRef.current?.getData(paged?: boolean): T[] | undefined;
 
 Pass `getData(true)` (or omit) for the current page; `getData(false)` for the full filtered dataset across pages.
 
+## Find
+
+```ts
+gridRef.current?.find('invoice');
+gridRef.current?.findNext();
+gridRef.current?.findPrevious();
+gridRef.current?.findGoTo(matchNumber);
+gridRef.current?.findClearActive();
+gridRef.current?.findGetTotalMatches();
+gridRef.current?.findGetActiveMatch();
+```
+
+These methods require the Find feature; see [find-and-highlight.md](./find-and-highlight.md).
+
+## Highlight changed cells
+
+```ts
+gridRef.current?.highlightDataCells({
+  rowKeys: ['ORD-42'],
+  columns: ['Freight'],
+  flashDuration: 400,
+  fadeDuration: 900,
+});
+```
+
+`rowKeys` are primary-key values. See [cells.md](./cells.md) for automatic highlighting, animation settings, and events.
+
 ## Paging
 
 ```ts
@@ -102,6 +129,8 @@ gridRef.current?.clearCellSelection(): void;
 
 ```ts
 gridRef.current?.addRecord(data?: object, index?: number): void;
+// Tree Grid examples also pass a third hierarchy-position options object:
+gridRef.current?.addRecord(data, index, { position: 'Child' });
 // Async variant
 gridRef.current?.addRecordAsync(data: object): Promise<void>;
 
@@ -119,6 +148,27 @@ gridRef.current?.getRowInfo(target: HTMLElement): { rowIndex?: number } | null;
 ```
 
 Async CRUD variants resolve after any remote `DataManager` round-trip finishes — chain them with paging/sort/search async variants and downstream exports. Full guide: `references/updating-data.md`.
+
+### Tree Grid-specific CRUD usage
+
+The Tree Grid editing source demonstrates `addRecord` with a third options argument to choose a hierarchy position. Supported values are `'Top'`, `'Bottom'`, `'Above'`, `'Below'`, and `'Child'`; the last three require a selected row and otherwise fall back to `Top`. See [treegrid/hierarchical-crud.md](./treegrid/hierarchical-crud.md).
+
+```tsx
+// Inside a component:
+const gridRef = useRef<GridRef>(null);
+
+const addTreeChild = (newRecord: object) =>
+  gridRef.current?.addRecord(newRecord, undefined, { position: 'Child' });
+
+const editSelectedTreeRow = async () => {
+  const selectedRow = gridRef.current?.getSelectedRows()[0];
+  if (selectedRow) {
+    await gridRef.current?.editRecord(selectedRow);
+  }
+};
+```
+
+Import `GridRef` from `@syncfusion/react-grid` and `useRef` from React. Attach `ref={gridRef}` to the Tree Grid. The Tree Grid source does not specify the return type of `getSelectedRows`; the example passes its first result to `editRecord`.
 
 ## Editing — cell
 
@@ -150,6 +200,8 @@ gridRef.current?.setRowDataAsync(
   isDataSourceChangeRequired?: boolean,
 ): Promise<void>;
 ```
+
+The Tree Grid editing source calls `setCellValue` with a fourth argument named `isDataSourceChangeRequired` to control whether the data source is updated. The general signature above names its optional boolean `triggerEvent`. These names differ in the documentation; do not assume they are interchangeable without checking the installed package's type definition. See [treegrid/cell-editing.md](./treegrid/cell-editing.md).
 
 `triggerEvent=true` (or `isDataSourceChangeRequired=true` in the async form) commits to the underlying data source and raises `onDataChangeStart` / `onDataChangeComplete`.
 

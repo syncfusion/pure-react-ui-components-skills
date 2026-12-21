@@ -52,6 +52,10 @@ import {
 
 Keep `ChartAxisTitle`, `ChartAxisLabel`, grid-line, tick-line, stripline, scrollbar, and crosshair-tooltip components inside the axis they configure.
 
+## Scrollbar lazy loading
+
+`ChartScrollbar` supports lazy loading through `pointsLength` (Double or Logarithmic axis) and `range` (DateTime axis), with the `onScrollStart`, `onScrollChanged`, and `onScrollEnd` chart events. Full guidance and a runnable example: [interactivity/zooming-panning.md](./interactivity/zooming-panning.md#scrollbar-lazy-loading).
+
 ## Axis value types
 
 Use exact `valueType` values:
@@ -60,6 +64,7 @@ Use exact `valueType` values:
 - `Category`: discrete text or category values
 - `DateTime`: real date and time values
 - `Logarithmic`: positive numeric values spanning a wide range
+- `DateTimeCategory`: date values shown as equal-width category slots (one per data point, no gaps for missing dates) while keeping date label formatting through `ChartAxisLabel`
 
 ```tsx
 <ChartPrimaryXAxis valueType="Category" />

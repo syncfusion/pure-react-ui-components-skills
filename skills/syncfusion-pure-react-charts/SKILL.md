@@ -17,13 +17,14 @@ This skill is a routing hub for chart implementation: setup, overview, types, da
 This skill is intentionally aligned to the chart topics documented in the charts source set, including:
 
 - Getting started, overview, layout and styling, accessibility, keyboard navigation, globalization, RTL, print/export
-- Events, tooltip, zooming and panning, selection and highlight, crosshair, animation
-- Axis customization, labels, position, category, numeric, datetime, logarithmic, multiple axes, multiple panes
+- Events, tooltip (including split tooltip), zooming and panning, scrollbar lazy loading, selection and highlight, crosshair, animation
+- Axis customization, labels, position, category, numeric, datetime, datetime-category, logarithmic, multiple axes, multiple panes
 - Local and remote data binding
 - Chart elements: annotations, data labels, markers, series labels, last value labels, error bars, striplines, trendlines, legends, indicators
 - Line, spline, step line, area, range area, spline area, step area, column, bar, range column, stacking, combination charts
 - Bubble, scatter, histogram, pareto, waterfall, box-and-whisker, multi-colored line/area, pie, donut, polar, radar, and financial chart families
 - Gradient fills, range color mapping, multi-level axis labels, donut center labels, pie selection/highlight/annotations
+- Pie legend templates and formatters, semi pie, nested donut, pie gradients, `pointRender`, and chart/pie keyboard shortcuts
 - Image (SVG/PNG/JPG), PDF, and data (XLSX/CSV) export through `exportChart`, and printing
 - Real-time dashboard patterns and live updates
 
@@ -116,7 +117,7 @@ When a routed reference is an index, read only the linked nested reference match
 | Financial data | Candle, Hilo, HiloOpenClose | Stock market visualization |
 | Multiple perspectives | Combination charts | Multiple metrics in one chart |
 
-The exhaustive list of supported series `type` literals, exact field mappings, and per-type configuration lives in [chart-types.md](./references/chart-types.md). Pie and donut specifics (component hierarchy, `innerRadius`, labels) live in [pie-and-donut.md](./references/pie-and-donut.md).
+The exhaustive list of supported series `type` literals, exact field mappings, and per-type configuration lives in [chart-types.md](./references/chart-types.md). Pie and donut specifics (component hierarchy, `innerRadius`, labels, semi pie, nested donut, gradients, legend templates) live in [pie-and-donut.md](./references/pie-and-donut.md).
 
 ---
 
@@ -135,8 +136,10 @@ These rules are enforced across every reference. Conform to them when generating
 - Map bubble size with `sizeField` (not `size`); enable last-value labels with `ChartLastValueLabel enable`.
 - Configure legend and tooltip with the verified prop names, examples: `ChartTooltip headerText`, `ChartLegend align`, `ChartTooltip textStyle.fontSize`.
 - Use the verified event prop names such as `onClick`, `onMouseMove`, `onPointClick`, `onLegendClick`, `onAxisLabelClick`, `onMultiLevelLabelClick`, `onZoomStart`, `onZoomEnd`, and `onResize` on the root `Chart`, and type handlers with the exported event types (`LegendClickEvent`, `PointClickEvent`, and so on).
+- Use `valueType` `Double`, `DateTime`, `DateTimeCategory`, `Category`, or `Logarithmic` (not `Numeric`). For very large data, lazy load through `ChartScrollbar` `pointsLength` / `range` with the `onScrollStart`, `onScrollChanged`, and `onScrollEnd` events (see [zooming-panning.md](./references/interactivity/zooming-panning.md)).
+- Use `ChartTooltip split` for split tooltips, `ChartLegend formatter` / `template` / `layout` for custom legends, and the root `Chart` `pointRender` callback (there is no `onPointRender`) to restyle points. `ChartDataLabel` accepts a JSX `template`.
 - Export with `exportChart(chart, type, fileName)` where `type` is `SVG`, `PNG`, `JPG`, `PDF`, `XLSX`, or `CSV`; `exportImage` and `exportPDF` are deprecated.
-- For pie and donut, use the `PieChart` family. Create a donut with `PieChartSeries.innerRadius`; there is no `isCircular` prop and no `Pie` series type on `ChartSeries`.
+- For pie and donut, use the `PieChart` family. Create a donut with `PieChartSeries.innerRadius`; there is no `isCircular` prop and no `Pie` series type on `ChartSeries`. Semi pie, nested donut, gradients, legend templates, `selectedDataIndexes`, and `groupTo` rules are in [pie-and-donut.md](./references/pie-and-donut.md).
 - Before finalizing any generated sample, verify every imported symbol is used, every component is exported by `@syncfusion/react-charts`, and the resulting tree matches the verified parent/child hierarchy.
 
 ---

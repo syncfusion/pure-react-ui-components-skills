@@ -2,6 +2,20 @@
 
 When users add, edit, or delete events, the Scheduler triggers `onDataChangeStart` and `onDataChangeComplete` callbacks. These events enable persistence to a backend, state management, UI feedback, and error handling.
 
+## Contents
+
+- [Data change event lifecycle](#data-change-event-lifecycle)
+- [onDataChangeStart callback](#ondatachangestart-callback)
+- [onDataChangeComplete callback](#ondatachangecomplete-callback)
+- [Updating local state on changes](#updating-local-state-on-changes)
+- [Persisting changes to a backend](#persisting-changes-to-a-backend)
+- [Canceling data changes](#canceling-data-changes)
+- [Handling errors and rollback](#handling-errors-and-rollback)
+- [Change notification and audit logging](#change-notification-and-audit-logging)
+- [SchedulerDataChangeEvent properties](#schedulerdatachangeevent-properties)
+- [Common data change patterns](#common-data-change-patterns)
+- [Related APIs](#related-apis)
+
 ## Data change event lifecycle
 
 ```

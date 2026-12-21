@@ -9,6 +9,11 @@ Resources assign events to entities such as people, rooms, doctors, or equipment
 - [Resource grouping basics](#resource-grouping-basics) — the `group` settings
 - [Horizontal grouping](#horizontal-grouping) — hierarchical, date-first, sequential
 - [Timeline grouping](#timeline-grouping) — hierarchical, sequential
+- [Resource colors across levels](#resource-colors-across-levels)
+- [Resource-specific work hours](#resource-specific-work-hours)
+- [Resource header tooltip](#resource-header-tooltip)
+- [Expand and collapse parents](#expand-and-collapse-parents-timeline-views)
+- [Adaptive grouping on mobile](#adaptive-compact-grouping-on-mobile)
 - [Multi-resource shared events](#multi-resource-shared-events)
 
 ## Configuring resources
@@ -269,6 +274,63 @@ Timeline resource grouping displays resources in **rows**, with dates and time s
 
 - **Hierarchical**: `byGroupID: true` (default) with matching `groupIDField`/`idField` — nested resource rows (the same Departments/Doctors hierarchy from horizontal grouping works unchanged in timeline views).
 - **Sequential**: `byGroupID: false` — stacked resource rows by collection order, children repeated under each parent (the same Terminals/Gates pattern, on a horizontal timeline).
+
+## Resource colors across levels
+
+When several resource levels have a `colorField`, appointments use the colors of the **last** level. Set `resourceColorField` in `eventSettings` to the `name` of another level to use its colors:
+
+```tsx
+const eventSettings: EventSettings = {
+    dataSource: appointments,
+    resourceColorField: 'Departments'   // use department colors instead of doctor colors
+};
+<Scheduler eventSettings={eventSettings} resources={resources} group={{ resources: ['Departments', 'Doctors'] }}>
+    <WeekView />
+</Scheduler>
+```
+
+## Resource-specific work hours
+
+Map each resource's working hours with `startHourField` and `endHourField` on the resource configuration (set on the collection rendered as columns, i.e. the last grouping level):
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `startHourField` | `string` | `'StartHour'` | Field in the resource `dataSource` holding the start of working hours, `HH:mm` (e.g. `'09:00'`). |
+| `endHourField` | `string` | `'EndHour'` | Field holding the end of working hours, `HH:mm`. |
+
+Highlighting requires `workHours.highlight` to be `true` (the default). A resource without both values as strings falls back to the Scheduler's `workHours`.
+
+## Resource header tooltip
+
+`headerTooltipTemplate` in the `group` settings shows a tooltip when hovering a resource header (none by default). Accepts a function receiving `SchedulerResourceHeaderProps` (`resourceData` = all fields of the hovered resource, `resource` = the resource configuration) or a React node/string shown as static content for every header.
+
+Header tooltip details: a string renders as plain text, a React node is static for every header, and the tooltip follows the mouse pointer while over the resource header. `resourceHeader` can be set on the Scheduler for every view or on a single view. The resource work-hours fields work in timeline views too (each row highlights its own shift). In Timeline Year each resource row has one cell per month, and `selectedResource` is the numeric index of the selected leaf resource.
+
+## Expand and collapse parents (timeline views)
+
+Parent resources in timeline views (including Timeline Year, see [year-views.md](year-views.md)) can be expanded/collapsed. Map the initial state with the resource's `expandedField`.
+
+## Adaptive (compact) grouping on mobile
+
+Set `enableCompactView: true` in `group` to replace the multi-column layout on small screens with a tree that shows one resource at a time. Use `resources` for the hierarchy and `selectedResource` for the initially selected **leaf** resource; the hamburger icon opens the resource tree. `onResourceChange` receives `resource`, `previousResource` and `groupIndex`; set `args.cancel = true` to keep the current resource.
+
+```tsx
+const onResourceChange = (args: ResourceChangeEvent) => {
+    if (hasUnsavedChanges) { args.cancel = true; return; }
+    setActiveOwner(args.resource.Text as string);
+};
+
+<Scheduler
+    resources={resources}
+    group={{ resources: ['Rooms', 'Owners'], enableCompactView: true, selectedResource: 0 }}
+    onResourceChange={onResourceChange}
+>
+    <DayView />
+    <MonthView />
+</Scheduler>
+```
+
+Virtual scrolling and lazy loading are not used in the compact layout ([virtualization.md](virtualization.md)).
 
 ## Multi-resource shared events
 

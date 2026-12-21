@@ -1,6 +1,6 @@
 ---
 name: searching
-description: Toolbar search configuration for the Syncfusion React Data Grid — enable, fields restriction, operator (contains/startswith/endswith/wildcard/like/equal), case sensitivity, accent insensitivity, predefined value, programmatic search, onSearch lifecycle, and how search interacts with custom-data and remote DataManager backends. Load when adding a search box, building a global "find", debouncing search-as-you-type, or supporting wildcard/LIKE syntax in search.
+description: Toolbar search for the Syncfusion React Data Grid — field restrictions, operators, sensitivity, Immediate mode, date values, programmatic search, events, and remote data behavior. Load when adding or configuring grid search; use find-and-highlight for match navigation without filtering.
 ---
 
 # Searching
@@ -137,6 +137,32 @@ const handleSearch = useCallback((args: SearchEvent) => {
 | Accent-insensitive | `searchSettings={{ ignoreAccent: true }}` |
 | Search-as-you-type debounced | external hook + `gridRef.current?.search(value)` (`debounce` from `@syncfusion/react-base`) |
 | Read all result data across pages | `gridRef.current?.getData(false)` |
+
+## Immediate search and date values
+
+Set `searchSettings.mode` to `'Immediate'` to run the toolbar search as the user changes the search text, without requiring Enter. The documented search guide does not specify an immediate-search delay property.
+
+```tsx
+const modules = { SearchModule };
+const searchSettings: SearchSettings = { enabled: true, mode: 'Immediate' };
+
+<Grid
+  dataSource={orders}
+  toolbar={['Search']}
+  searchSettings={searchSettings}
+  modules={modules}
+/>
+```
+
+The search input also matches date values in searchable date columns when the entered text matches a displayed date value. The documentation demonstrates this with a formatted date string; it does not specify a custom parser, locale, or date-search configuration.
+
+```tsx
+<Columns>
+  <Column field="OrderDate" type={ColumnType.Date} format="yMd" />
+</Columns>
+```
+
+This feature remains distinct from Find and Highlight, which highlights matching cells without filtering records. See [find-and-highlight.md](./find-and-highlight.md).
 
 ## Constraints & integration
 

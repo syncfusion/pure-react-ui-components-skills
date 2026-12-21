@@ -37,11 +37,16 @@ Every grid you produce declares its `modules` map. Missing modules produce silen
 | **Filtering** (all modes: FilterBar, Menu, Excel, CheckBox, custom) | `FilterModule` |
 | **Sorting** | built into `Grid` |
 | **Search toolbar** | `SearchModule` |
-| **Toolbar** (Add/Edit/Delete/Update/Cancel/Print/PdfExport/ExcelExport/ColumnChooser) | `ToolbarModule` (uses Toolbar registry; not strictly required, see code samples — most docs include only `EditModule` etc.) |
+| **Toolbar** (Add/Edit/Delete/Update/Cancel/Print/PdfExport/ExcelExport/CsvExport/ColumnChooser) | `ToolbarModule` (uses Toolbar registry; not strictly required, see code samples — most docs include only `EditModule` etc.) |
 | **Editing** (any mode: Normal/Cell/Inline/Popup/PopupTemplate/Dialog/Batch) | `EditModule` |
 | **Command Column** (built-in edit/delete/update/cancel buttons inside a cell) | `CommandColumnModule` |
 | **Grouping** | `GroupModule` |
 | **Aggregates** (footer + group caption) | `AggregateModule` |
+| **Find and highlight** | `FindModule` |
+| **Advanced filtering** | `InlineFilterModule`; `AdvancedFilterModule` for advanced-filter toolbar integration |
+| **Adaptive view** | `AdaptiveModule` |
+| **Status bar** | `StatusBarModule` |
+| **CSV export** | `useGridCsvExport` hook; `ToolbarModule` for toolbar integration or `ContextMenuModule` for context-menu integration |
 | **Column Resize** | `ResizeModule` |
 | **Row & Column Reorder** | `ReorderModule` |
 | **Column Menu** (per-header dropdown) | (built-in; ensure `FilterModule`/`ColumnChooserModule`/`GroupModule`/`AggregateModule` present if their entries should appear in the menu) |
@@ -120,6 +125,8 @@ All settings types are exported. Defaults shown where the documentation is expli
   pageCount?: number;                       // number of pager buttons
   template?: (props: { currentPage: number; totalPages: number; totalRecordsCount: number }) => JSX.Element;
   estimatedTotalRecordsCount?: number;      // used in Infinite scroll for scrollbar hint
+  enableCache?: boolean;                    // custom-binding response cache
+  pageSizeMode?: PageSizeMode;              // Tree Grid: PageSizeMode.All | PageSizeMode.Root
 }
 ```
 
@@ -130,9 +137,29 @@ All settings types are exported. Defaults shown where the documentation is expli
   fields?: string[];                        // restrict search to specified field names
   operator?: 'startswith' | 'endswith' | 'contains' | 'wildcard' | 'like' | 'equal';  // default 'contains'
   value?: string;
+  mode?: 'Immediate';                       // trigger search as the user types
   ignoreCase?: boolean;
   caseSensitive?: boolean;
   ignoreAccent?: boolean;
+}
+```
+
+### `FindSettings`
+```ts
+{
+  enabled?: boolean;
+  currentPageOnly?: boolean;
+  caseSensitive?: boolean;
+  searchDetail?: boolean;
+}
+```
+
+### `AdaptiveSettings`
+```ts
+{
+  enabled: boolean;
+  dialogTarget?: string;
+  rowRenderingMode?: RowRenderingMode;
 }
 ```
 
@@ -143,6 +170,7 @@ All settings types are exported. Defaults shown where the documentation is expli
   allowEdit?: boolean;                      // default false
   allowAdd?: boolean;                       // default false
   allowDelete?: boolean;                    // default false
+  newRowPosition?: 'Top' | 'Bottom' | 'Above' | 'Below' | 'Child'; // Tree Grid row-add position
   confirmOnDelete?: boolean;                // default false; shows a confirm dialog when true
   popupSettings?: DialogLikeSettings;       // for mode 'Popup'/'PopupTemplate'
   popupTemplate?: (props: PopupTemplateProps) => React.ReactElement;
@@ -160,6 +188,7 @@ All settings types are exported. Defaults shown where the documentation is expli
   persistSelection?: boolean;               // default false (true when checkbox column rendered)
   cellSelectionType?: 'Flow' | 'Box' | 'BoxWithBorder';  // default 'Flow'; only with type 'Cell'
   autoSelectMode?: 'Default' | 'Intermediate';  // default 'Default'; checkbox selection
+  groupSelects?: GroupSelectType;            // grouped checkbox selection; see grouping reference for source naming discrepancy
 }
 ```
 
@@ -210,6 +239,14 @@ All settings types are exported. Defaults shown where the documentation is expli
 }
 ```
 
+### `StatusBarSettings`
+```ts
+{
+  enabled: boolean;
+  items?: StatusBarItem[];
+}
+```
+
 ### `AutoFillSettings`
 ```ts
 {
@@ -234,6 +271,7 @@ All settings types are exported. Defaults shown where the documentation is expli
   footerTemplate?: React.ComponentType<ColumnChooserFooterProps>;
   mode?: 'immediate';
   immediateModeDelay?: number;
+  enableReorder?: boolean;                   // reorder child columns in multi-level headers
 }
 ```
 
@@ -466,6 +504,8 @@ Requires `FormulaModule`. Formula expressions live in the data source row itself
 | `RowInfo` | `data` | `getRowHeight` callback |
 | `ValueAccessorProps` | `data`, `column` | `valueAccessor` callback |
 | `RowDragEventArgs` | `fromIndex`, `dropIndex`, `data: T[]`, `cancel`, `targetGrid?` | drag events |
+| `RowExpandEvent` | `data` | Tree Grid `onRowExpand` |
+| `RowCollapseEvent` | `data` | Tree Grid `onRowCollapse` |
 | `DataRequestEvent` | `skip`, `take`, `requiresCounts`, `sort`, `where`, `search`, `select`, `distinct`, `requestType`, `dataSource` | `onDataRequest` |
 | `ColumnResizeStartEvent` | `column`, `cancel` | resize start |
 | `ColumnResizeEvent` | `column` | during resize |
@@ -478,7 +518,7 @@ Requires `FormulaModule`. Formula expressions live in the data source row itself
 | `ColumnMenuCloseEvent` | `column` | menu close |
 | `FilterDialogBeforeOpenEvent` | `columnName`, `options` | Excel/CheckBox filter popup |
 | `ContextMenuOpenEvent` | `column`, `items` | context-menu open |
-| `ToolbarClickEvent` | `item` (one of `'Add'`, `'Edit'`, `'Delete'`, `'Update'`, `'Cancel'`, `'Print'`, `'PdfExport'`, `'ExcelExport'`, `'ColumnChooser'`, `'Search'`) | toolbar click |
+| `ToolbarClickEvent` | `item` (standard actions include `'Add'`, `'Edit'`, `'Delete'`, `'Update'`, `'Cancel'`, `'Print'`, `'PdfExport'`, `'ExcelExport'`, `'ColumnChooser'`, and `'Search'`) | `onToolbarItemClick` |
 | `PdfExportAfterEvent` | `success`, `error?`, `promise?` | `onAfterPdfExport` |
 | `ExcelAfterExportEvent` | `success`, `error?`, `promise?` | `onAfterExcelExport` |
 | `ErrorEvent` | `args: Error` | `onError` |
@@ -490,6 +530,8 @@ Requires `FormulaModule`. Formula expressions live in the data source row itself
 | `ClipboardCutEvent` | `clipboardText` | `onClipboardCut` |
 | `BatchEditArgs` | `action` plus per-event payload | `onBatchEditStart`, `onBatchEditRender`, `onBatchStateChange`, `onBatchCommitStart`, `onBatchCommitSuccess`, `onBatchCommitError` |
 | `UndoRedoArgs` | `action` plus optional rows / field context | `onUndoStart`, `onUndoComplete`, `onRedoStart`, `onRedoComplete` |
+
+For Tree Grid Indent and Outdent, the documented handler checks `args.item?.id` for suffixes `_indent` and `_outdent`; see [treegrid/indent-and-outdent.md](./treegrid/indent-and-outdent.md).
 
 ## Cell selection helper enums (`SelectionType`, `AutoSelectMode`, `SelectionMode`)
 

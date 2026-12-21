@@ -2,6 +2,20 @@
 
 Recurrence exceptions allow you to exclude specific occurrences from a recurring event series or create unique modifications for individual occurrences while keeping the series intact.
 
+## Contents
+
+- [Understanding recurrence exceptions](#understanding-recurrence-exceptions)
+- [Excluding dates from recurrence](#excluding-dates-from-recurrence)
+- [Exception date format](#exception-date-format)
+- [Multiple exceptions (comma-separated)](#multiple-exceptions-comma-separated)
+- [Modifying a single occurrence](#modifying-a-single-occurrence)
+- [Replacing an occurrence](#replacing-an-occurrence)
+- [Programmatically managing exceptions](#programmatically-managing-exceptions)
+- [Real-world use cases](#real-world-use-cases)
+- [Exception handling best practices](#exception-handling-best-practices)
+- [Troubleshooting exceptions](#troubleshooting-exceptions)
+- [Related APIs](#related-apis)
+
 ## Understanding recurrence exceptions
 
 A recurring event repeats according to its `recurrenceRule`. Exceptions let you:

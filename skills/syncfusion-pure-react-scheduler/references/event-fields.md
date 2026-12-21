@@ -2,6 +2,19 @@
 
 Event fields define how appointment data is structured and bound to the Scheduler. Use built-in fields for standard properties, map custom data keys to the Scheduler schema (via `eventSettings.fields`), or extend events with custom fields for application-specific logic.
 
+## Contents
+
+- [Built-in Event Fields](#built-in-event-fields)
+- [Using Default Field Names](#using-default-field-names)
+- [Mapping Custom Field Names](#mapping-custom-field-names)
+- [Adding custom fields](#adding-custom-fields)
+- [Accessing custom fields in handlers](#accessing-custom-fields-in-handlers)
+- [Field mapping for remote data](#field-mapping-for-remote-data)
+- [Nullable and optional fields](#nullable-and-optional-fields)
+- [Type checking custom fields](#type-checking-custom-fields)
+- [Field mapping validation checklist](#field-mapping-validation-checklist)
+- [Related APIs](#related-apis)
+
 ## Built-in Event Fields
 
 The Scheduler event object supports these built-in fields. When your data uses different field names, map them in `eventSettings.fields` (see **Mapping custom field names** below).
@@ -351,6 +364,13 @@ Before finalizing your data binding:
 - [ ] Custom fields don't conflict with built-in field names
 - [ ] API responses include all mapped fields
 - [ ] Read-only fields (id, startTime, endTime) are not null
+
+## Additional field notes
+
+- `startTimezone` and `endTimezone`: omit them for all-day events.
+- `followingId` maps the parent event identifier that links occurrences to a "following events" modified series (`fields.followingId`); it is separate from `recurrenceID`, which tracks modified instances. `recurrenceException` uses RFC 5545 date-times such as `20251231T235959Z`.
+- Keys that are not mapped stay on the data object as custom fields. Keep the `eventSettings` mapping aligned with your data keys: mismatched keys silently render nothing or lose the feature.
+- By default overlapping appointments display side by side and share the width proportionally. With `eventOverlap={false}`, conflicts are detected when adding or editing and the action is blocked with an alert. The key of `isReadonly` in your data must match the mapped field name.
 
 ## Related APIs
 

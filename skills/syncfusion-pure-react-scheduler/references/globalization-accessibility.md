@@ -250,9 +250,10 @@ Users can navigate and manage events entirely via keyboard:
 | `Ctrl + Left Arrow` | `Command + Left Arrow` | Move to the previous date period. |
 | `Ctrl + Right Arrow` | `Command + Right Arrow` | Move to the next date period. |
 | `Alt + Number (1–6)` | `Option + Number (1–6)` | Switch between scheduler views. |
+| `Arrow keys` | `Arrow keys` | Move the selection to the next cell. |
 | `Home` | `Fn + ←` | Select the first cell in the scheduler. |
-| `PageUp` | `←` | Scroll up through the work cells area. |
-| `PageDown` | `→` | Scroll down through the work cells area. |
+| `PageUp` | `Fn + ↑` | Scroll up through the work cells area. |
+| `PageDown` | `Fn + ↓` | Scroll down through the work cells area. |
 | `Tab` | `Tab` | Move focus through the header bar and event elements. In dialogs, cycle forward through controls. |
 | `Shift + Tab` | `Shift + Tab` | Move focus backward through event elements and header bar. In dialogs, cycle backward through controls. |
 | `Enter` | `Enter` | Open the quick info popup for the selected cell or event. |

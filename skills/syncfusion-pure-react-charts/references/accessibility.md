@@ -266,7 +266,7 @@ At minimum, verify that users can:
 - dismiss transient content such as tooltips
 - exit the chart without a keyboard trap
 
-Do not publish shortcuts such as `Alt + J`, `Ctrl + +`, or `R` unless they appear in the current Pure React keyboard-navigation documentation and work in the tested package version.
+The built-in keys (Tab, arrows, Enter/Space, Escape, `Ctrl`+`+`/`-`, `R` while zoomed, scrollbar keys) are listed in [keyboard-navigation.md](keyboard-navigation.md#built-in-keyboard-support). Do not publish other shortcuts such as `Alt + J`.
 
 ## Accessible zoom controls
 

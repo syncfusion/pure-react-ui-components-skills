@@ -22,7 +22,16 @@ The scheduler offers event hooks for initialization, rendering, user interaction
 | `onResizeStop` | Fired when the user releases the resize handle after adjusting an event's duration. Can apply final validation or persist the new duration. |
 | `onResizing` | Fired continuously while the user is dragging an event resize handle. Useful for real-time duration validation or preview updates. |
 | `onSelectedDateChange` | Fired when the user changes the active date. Use this to synchronize the scheduler with other components. |
+| `onClipboardCopy` / `onClipboardCut` | Fired before appointments are copied or cut when `clipboard.enable` is `true`. Set `args.cancel` to `true` to stop it. See [clipboard.md](clipboard.md). |
+| `onClipboardPaste` | Fired before pasted events are added. Change `args.events` to adjust them, or set `args.cancel` to `true`. See [clipboard.md](clipboard.md). |
+| `onDataBind` | Fired after event data is fetched and before it is rendered, with the records in `args.result` and their `args.count`. Assign a new array to `args.result` to filter or adjust records; return new objects instead of mutating the source records. |
+| `onDragCreateStart` / `onDragCreating` / `onDragCreateStop` | Drag-to-create lifecycle (`SchedulerDragCreateEvent`). See [drag-create-inline-edit.md](drag-create-inline-edit.md). |
+| `onResourceChange` | Fired when the user picks another resource in the adaptive (compact) resource tree. Receives `resource`, `previousResource`, `groupIndex`; set `args.cancel` to `true` to keep the current resource. See [resources-grouping.md](resources-grouping.md). |
+| `onTooltipOpen` | Fired before each tooltip opens. Set `args.cancel` to `true` to hide it. |
+| `onVirtualScrollStart` / `onVirtualScrollStop` | Report the resource page scrolled to in virtualized grouped views (`startIndex`, `endIndex`, `resourceData`). See [virtualization.md](virtualization.md). |
 | `onViewChange` | Fired when the user switches between view types (Day, Week, Month, etc.). Useful for updating UI state or loading view-specific data. |
+
+Notes: `onClipboardCopy` fires on Ctrl+C (Cmd+C on macOS) and `onClipboardCut` on Ctrl+X (Cmd+X). In `onDragCreating`, change `args.startTime` and `args.endTime` to limit the range; the preview follows. When you handle `onSelectedDateChange` or `onViewChange`, pair them with controlled `selectedDate` / `view` state, or the Scheduler will not follow user navigation. `SchedulerEventClickEvent` also exposes `args.element`, which you can pass to `getEventDetails`. Event docs live at `https://react.syncfusion.com/api/scheduler/overview/#<eventname-lowercase>`.
 
 ## Wiring up the hooks
 
@@ -119,6 +128,12 @@ Wrap handlers in `useCallback` (and the scheduler JSX in `useMemo` with those ha
 - **`SchedulerResizeEvent`** (`onResizeStart`, `onResizing`, `onResizeStop`): exposes `event`, `cancel`, `startTime`, `endTime`, and `data` — details in [crud-external-forms.md](crud-external-forms.md) ("Event resizing").
 - **`SchedulerEditorSubmitEvent`** (`onEditorSubmit`): exposes `data` and `cancel` for save-time validation, and lets you merge custom form values into `args.data` — see [editor-and-popups.md](editor-and-popups.md).
 
+- **`SchedulerDataBindEvent`** (`onDataBind`): `result` (assignable records) and `count`.
+- **`SchedulerDragCreateEvent`** (`onDragCreateStart`, `onDragCreating`, `onDragCreateStop`): `startTime`, `endTime`, `isAllDay`, `groupIndex`, `element`, `cancel`.
+- **`SchedulerClipboardCopyEvent` / `SchedulerClipboardCutEvent` / `SchedulerClipboardPasteEvent`**: `events`, `cancel`; paste adds `targetCell` and `isExternalData`.
+- **`SchedulerVirtualScrollEvent`** (`onVirtualScrollStart`, `onVirtualScrollStop`): the resource page scrolled to.
+- **`ResourceChangeEvent`** (`onResourceChange`): `resource`, `previousResource`, `groupIndex`, `cancel`.
+
 ## Which callbacks pair with which feature
 
 | Feature | Relevant callbacks | Reference |
@@ -130,4 +145,9 @@ Wrap handlers in `useCallback` (and the scheduler JSX in `useMemo` with those ha
 | Drag / resize validation | `onDragStart`/`onDrag`/`onDragStop`, `onResizeStart`/`onResizing`/`onResizeStop` | [crud-external-forms.md](crud-external-forms.md) |
 | Suppressing built-in popups (external forms) | `onCellClick`, `onCellDoubleClick`, `onEventClick`, `onEventDoubleClick` (via `cancel`) | [crud-external-forms.md](crud-external-forms.md) |
 | Custom editor save validation | `onEditorSubmit` | [editor-and-popups.md](editor-and-popups.md) |
+| Clipboard validation | `onClipboardCopy`, `onClipboardCut`, `onClipboardPaste` | [clipboard.md](clipboard.md) |
+| Drag-to-create validation | `onDragCreateStart`, `onDragCreating`, `onDragCreateStop` | [drag-create-inline-edit.md](drag-create-inline-edit.md) |
+| Filter/adjust loaded records | `onDataBind` | [events-data.md](events-data.md) |
+| Virtualized resources | `onVirtualScrollStart`, `onVirtualScrollStop` | [virtualization.md](virtualization.md) |
+| Adaptive resource switching | `onResourceChange` | [resources-grouping.md](resources-grouping.md) |
 | "+n more" indicator | `onMoreEventsClick` | views (Month) |

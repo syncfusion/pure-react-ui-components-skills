@@ -2,6 +2,13 @@
 
 Control scheduling constraints by marking time ranges as unavailable or making events non-editable. Both features enhance calendar control and prevent unintended modifications.
 
+## Contents
+
+- [Blockout dates and hours](#blockout-dates-and-hours)
+- [Read-only events](#read-only-events)
+- [Combining blockout and read-only](#combining-blockout-and-read-only)
+- [Related APIs](#related-apis)
+
 ## Blockout dates and hours
 
 Block specific dates or time ranges to prevent users from creating or modifying events during unavailable periods (e.g., lunch breaks, facility maintenance, holidays).

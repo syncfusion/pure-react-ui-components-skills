@@ -274,7 +274,24 @@ When the `adaptive` property is `true`, both popups automatically transform into
 
 ### Preventing the quick popup
 
-Set `showQuickInfo={false}` to stop the quick popup from appearing on cell or event clicks.
+Set `showQuickInfoPopup={false}` to stop the quick popup from appearing on cell or event clicks.
+
+### Opening the popup and editor from code
+
+- `openQuickInfoPopup(data, element)`: pass an appointment from `getEventDetails` to show the event popup, or cell details from `getCellDetails` to show the cell popup. `element` positions the popup.
+- `closeEditor()`: closes the editor without saving.
+- The cell popup renderers receive `{ cellData: SchedulerCellDetails }`; the event popup renderers receive `{ eventData: EventModel }`.
+- Template content that uses hooks must be rendered as its own component (for example `AddContent`), not inline in the renderer.
+- Focus inside a popup only works after its opening animation, which re-renders the template; focus from an effect that retries after each render until it succeeds.
+- Reset form state when the cell popup opens using a stable (`useCallback`) callback so it clears only on open, and give new events a unique id (for example the next free `Id`).
+
+### Editor window rules
+
+- Always spread `{...props}` in a custom editor so the Scheduler's wiring is kept; pass `dialogProps.open` (the `open` prop) through when you override `dialogProps`.
+- Define the editor component at module level (or pass a stable function) so the Scheduler keeps the same editor between renders, and give the form a new `key` per opening so each opening starts fresh.
+- For `Edit` initialize the form from `originalData`; for `Add` use `data.startTime` / `data.endTime` from the selected cell.
+- Each `fields` entry has a `name` and optional `props`; each `validationRule` is a tuple `[value, 'error message']`, validated on form submit.
+- Tooltip `content` is a template function receiving `{ data }` (`subject`, `location`, `startTime`, `endTime`, and so on). Pass `content: null` (or omit it) to keep the default tooltip while still setting `arrow` or `position`. Switching between template and default at runtime needs a changed `key` on the Scheduler.
 
 ### Validation in the quick popup
 

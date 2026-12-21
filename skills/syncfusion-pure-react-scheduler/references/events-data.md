@@ -302,6 +302,10 @@ const data = new DataManager({
 });
 ```
 
+### Adjusting loaded records with `onDataBind`
+
+`onDataBind` fires after the Scheduler reads the data source and before it renders. `args.result` holds the records (with your own field names) and `args.count` their number. Assign a new array to `args.result` to filter or adjust records; return new objects rather than mutating them, because they are the same objects as in your data source. It applies to local and remote data.
+
 ## Load on demand
 
 Load events dynamically based on the active view's date range instead of loading the entire dataset — a significant optimization for large event resources. Two implementations:

@@ -2,6 +2,22 @@
 
 Timeline views display events in a horizontal, continuously scrollable timeline format. Unlike Day/Week/Month views which stack events vertically, timeline views render time slots horizontally with events flowing left-to-right, making them ideal for resource planning, project timelines, and multi-day event visualization.
 
+## Contents
+
+- [Timeline view types](#timeline-view-types)
+- [Setting up timeline views](#setting-up-timeline-views)
+- [Controlling visible periods with interval](#controlling-visible-periods-with-interval)
+- [Customizing time scale granularity](#customizing-time-scale-granularity)
+- [Flexible working days](#flexible-working-days)
+- [Flexible working hours](#flexible-working-hours)
+- [Auto-adjusting row height](#auto-adjusting-row-height)
+- [Header rows for timeline context](#header-rows-for-timeline-context)
+- [Timeline with resource grouping](#timeline-with-resource-grouping)
+- [Common timeline use cases](#common-timeline-use-cases)
+- [Related APIs](#related-apis)
+
+For the Timeline Year view see [year-views.md](year-views.md); for many grouped resources see [virtualization.md](virtualization.md).
+
 ## Timeline view types
 
 The Scheduler provides four timeline view components:
@@ -246,7 +262,7 @@ export default function App() {
 
 ## Auto-adjusting row height
 
-Timeline views automatically adjust row height based on content. Control this with the `rowAutoHeight` property:
+By default timeline rows keep a fixed height and show a "+N more" indicator when appointments do not fit. Set `rowAutoHeight` to `true` to grow each row to fit its appointments. Set `ignoreWhitespace` to `true` in `eventSettings` to remove the spare space below the last appointment of a row:
 
 ```tsx
 <Scheduler
@@ -260,6 +276,8 @@ Timeline views automatically adjust row height based on content. Control this wi
 ```
 
 ## Header rows for timeline context
+
+By default a timeline shows the `Date` and `Hour` header rows. The extra `Year`, `Month` and `Week` rows appear only when you list them in `headerRows`, and when `headerRows` is set the Scheduler renders only the rows you list (include `Date` and `Hour` if you want them). A `template` on a row receives `HeaderRowRenderProps` (`text`, `date`, `weekNumber`). The `Date` row is customized with the Scheduler's `dateHeader` template (`SchedulerDateHeaderProps`, has `date`); time-scale rows use the `majorSlot` and `minorSlot` templates in `timeScale` (`TimeSlotProps`, has `date`). Set `timeScale={{ enable: false }}` for day-wide columns. `showWeekend={false}` hides the non-working days.
 
 Add header rows to show date/time hierarchy (useful for month views showing weeks and days):
 

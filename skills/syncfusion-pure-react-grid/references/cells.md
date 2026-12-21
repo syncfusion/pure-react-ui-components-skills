@@ -1,6 +1,6 @@
 ---
 name: cells
-description: Cell-level rendering, behavior, and styling for the Syncfusion React Data Grid — clip mode, text wrap, styling, grid lines, value accessor for display-only expressions, and HTML rendering. Load when the user asks about cell overflow, ellipsis/tooltip, wrapping, conditional CSS classes, computed display values, or rendering HTML inside cells.
+description: Cell rendering and behavior for the Syncfusion React Data Grid — clip mode and tooltip configuration, text selection, change highlighting, text wrap, styling, value accessors, and HTML rendering. Load when configuring cell overflow, selections, dynamic updates, or display formatting.
 ---
 
 # Cells
@@ -162,6 +162,71 @@ Recommended pattern: pass `disableHtmlEncode={true}` only when you control the i
 | Lines | `gridLines` (grid) — see `cells.md` section "Grid lines" |
 | Computed display | `valueAccessor` (column) |
 | Raw HTML | `disableHtmlEncode` (column) + `template` (preferred for dynamic content) |
+
+## Select text inside cells
+
+Set the grid's `enableCellTextSelection` property to `true` to allow native text selection in cells, headers, group captions, and summary rows. The property can be changed through React state to enable or disable selection dynamically.
+
+```tsx
+const [allowTextSelection, setAllowTextSelection] = useState(true);
+
+<>
+  <button onClick={() => setAllowTextSelection((enabled) => !enabled)}>
+    Toggle text selection
+  </button>
+  <Grid enableCellTextSelection={allowTextSelection} />
+</>
+```
+
+## Customize clipped-cell tooltips
+
+For `ClipMode.EllipsisWithTooltip`, configure tooltip properties through `clipModeSettings.tooltipProps`. The documented example customizes tooltip animation. The prose in the source also calls the settings object `tooltipSettings`; use the documented `clipModeSettings` property and `ClipModeSettings` type, and verify the installed API if type checking disagrees.
+
+```tsx
+const clipModeSettings: ClipModeSettings = {
+  tooltipProps: {
+    animation: {
+      open: { effect: 'ZoomIn', duration: 500, delay: 0 },
+      close: { effect: 'ZoomOut', duration: 500, delay: 0 },
+    },
+  },
+};
+
+<Grid
+  clipMode={ClipMode.EllipsisWithTooltip}
+  clipModeSettings={clipModeSettings}
+/>
+```
+
+## Highlight changed cell values
+
+Set `Column.enableCellChangeHighlight` to `true` on columns whose changed values should flash. Configure `changeHighlightSettings.flashDuration` and `fadeDuration` in milliseconds; the documented defaults are 500 ms and 1000 ms. `allowFilteredChangeHighlight` controls whether values that become visible after an update in the current filtered view are highlighted.
+
+```tsx
+const changeHighlightSettings: ChangeHighlightSettings = {
+  flashDuration: 300,
+  fadeDuration: 800,
+};
+
+<Grid changeHighlightSettings={changeHighlightSettings}>
+  <Columns>
+    <Column field="Price" enableCellChangeHighlight={true} />
+  </Columns>
+</Grid>
+```
+
+Use the grid ref's `highlightDataCells` method to highlight without changing data. Its documented options are `rowKeys` (primary-key values), `columns` (field names), `flashDuration`, and `fadeDuration`. Define a primary-key column when targeting rows by `rowKeys`.
+
+```tsx
+gridRef.current?.highlightDataCells({
+  rowKeys: ['STK-102'],
+  columns: ['Price'],
+  flashDuration: 400,
+  fadeDuration: 900,
+});
+```
+
+The `onCellChangeHighlightStart` event fires before animation and can cancel the highlight with `args.cancel = true` without cancelling the data update. `onCellChangeHighlightComplete` fires after the highlight and fade finish. For styling, the documented classes are `.sf-cell-change-highlight` and `.sf-cell-change-highlight-fade`; the background variable is `--sf-grid-cell-change-highlight-background`.
 
 ## Constraints
 

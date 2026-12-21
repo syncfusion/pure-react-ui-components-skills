@@ -2,7 +2,7 @@
 
 Day, Week, Work Week, Month, and Agenda views configure the core scheduler layout, with horizontally scrollable Timeline variants available as well. Views are configured as child components of `<Scheduler>`; only rendered views appear; Week is the active view by default.
 
-View components: `DayView`, `WeekView`, `WorkWeekView`, `MonthView`, `AgendaView`, plus `TimelineDayView`, `TimelineWeekView`, `TimelineWorkWeekView`, `TimelineMonthView`.
+View components: `DayView`, `WeekView`, `WorkWeekView`, `MonthView`, `AgendaView`, plus `TimelineDayView`, `TimelineWeekView`, `TimelineWorkWeekView`, `TimelineMonthView`, and the year views `YearView` and `TimelineYearView` (see [year-views.md](year-views.md)).
 
 ## Setting the number of visible days
 
@@ -124,6 +124,8 @@ import { WeekRule } from '@syncfusion/react-calendars';
 ```tsx
 <Scheduler rowAutoHeight={true}>...</Scheduler>
 ```
+
+By default each Month row keeps room for one more appointment below its last one. Set `ignoreWhitespace` to `true` in `eventSettings` to remove that space so each row is only as tall as its appointments.
 
 ### Hide leading and trailing dates
 

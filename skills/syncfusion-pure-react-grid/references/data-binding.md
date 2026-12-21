@@ -1,6 +1,6 @@
 ---
 name: data-binding
-description: Data-binding patterns for the Syncfusion React Data Grid — local arrays, remote services via DataManager with ODataV4/WebApi/URL adaptors, custom `onDataRequest` for arbitrary backends, and the empty-record template. Load when wiring up the grid to a backend, configuring paging/sort/filter delegation, building a debounced live search, showing a no-data message, or integrating OData/WebApi adaptors.
+description: Data-binding patterns for the Syncfusion React Data Grid — local arrays, remote DataManager adaptors, custom `onDataRequest`, response caching, and empty-record templates. Load when wiring a grid to a backend, delegating data operations, or integrating OData/WebApi adaptors.
 ---
 
 # Data binding
@@ -350,6 +350,30 @@ Before shipping an `onDataRequest` integration, run through these checks — eve
 8. **Predicate shape guard**: `state.where[0].predicates` may be a single object or array. `Array.isArray(rawPredicates) ? rawPredicates : [rawPredicates]` is the canonical pattern.
 9. **OData path**: `$count=true` is required for the pager to know total records; the OData response must include `@odata.count` for `parseInt` to succeed.
 10. **Nested fields** on remote: even in custom binding, dotted `field` paths (`Name.FirstName`) imply the server is expected to return nested objects. Build unwrap logic for those server payloads.
+
+## Cache custom-binding responses
+
+For custom data binding, `pageSettings.enableCache` enables client-side reuse of server responses when applicable, including the returned records and count. This avoids repeating requests during paging and is also documented for infinite and virtual scrolling.
+
+```tsx
+const modules = { PagerModule };
+const pageSettings: PageSettings = {
+  enabled: true,
+  pageSize: 20,
+  enableCache: true,
+};
+
+<Grid
+  dataSource={data}
+  pageSettings={pageSettings}
+  onDataRequest={handleDataRequest}
+  modules={modules}
+  enableDevMode={false}
+/>;
+```
+
+Import `PageSettings` and `PagerModule` from `@syncfusion/react-grid`. Register `PagerModule` and use this with the custom-binding grid's existing `onDataRequest` handler and response-shaped `data`.
+When using virtual or infinite scrolling with custom binding, the documented example also configures `virtualizationSettings.enableCache`. Do not assume a cache lifetime or invalidation policy; the documentation does not specify one.
 
 ## Constraints & guardrails
 

@@ -63,6 +63,10 @@ The official `ChartLegendProps` API documents:
 - `maxLabelWidth: number | null`, default `null`
 - `enablePages: boolean`, default `true`
 - `mode: "Series" | "Point" | "Range" | "Gradient"`, default `"Series"`
+- `formatter: (value: number, text: string) => string | boolean | HTMLElement`: `true` keeps the default text, `false` hides the label, an `HTMLElement` renders custom HTML
+- `template: string | ((value: number, text: string) => string | boolean | HTMLElement)`: a string may use `{value}` and `{text}` placeholders; same return rules as `formatter`
+- `layout: "Auto" | "Horizontal" | "Vertical"`, default `"Auto"`: how items are arranged in the legend area
+- `maximumColumns: number | null`, default `null`: column limit when `layout` is `"Auto"`; ignored for `Horizontal` and `Vertical`
 - `toggleVisibility: boolean`, default `true`
 - `reverse: boolean`, default `false`
 - `inversed: boolean`, default `false`
@@ -260,6 +264,40 @@ Set `toggleVisibility={false}` when the legend must remain informational and cli
 ```
 
 Do not implement custom state solely to reproduce the built-in show/hide behavior when `toggleVisibility` already satisfies the request.
+
+## Legend label formatter, template, and layout
+
+```tsx
+<ChartLegend
+  layout="Auto"
+  maximumColumns={2}
+  formatter={(value: number, text: string) => text.toUpperCase()}
+/>
+```
+
+### Legend template with selection and highlight
+
+A legend `template` (or `formatter` returning an `HTMLElement`) renders each item as HTML. These items still take part in selection and highlight: clicking one runs `ChartSelection`/`ChartHighlight` for its series, and the other items dim to 30% opacity while it is active. Hidden items (template returned `false`) stay hidden.
+
+```tsx
+import {
+  Chart,
+  ChartHighlight,
+  ChartLegend,
+  ChartSelection,
+  ChartSeries,
+  ChartSeriesCollection,
+} from "@syncfusion/react-charts";
+
+<Chart>
+  <ChartSelection mode="Series" />
+  <ChartHighlight mode="Series" />
+  <ChartLegend template="{text}: {value}" />
+  <ChartSeriesCollection>
+    <ChartSeries dataSource={data} xField="x" yField="y" type="Column" name="Sales" />
+  </ChartSeriesCollection>
+</Chart>
+```
 
 ## Legend click event
 

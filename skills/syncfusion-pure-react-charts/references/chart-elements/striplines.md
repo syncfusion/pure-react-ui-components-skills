@@ -130,6 +130,8 @@ The Pure React `ChartStripLineProps` API documents these nested objects:
 />
 ```
 
+On a `DateTimeCategory` axis, `range.start`, `range.end`, and `repeat.until` accept `Date`, date string, or number values and are resolved to the matching category slot. Strip lines whose start or end cannot be resolved to a finite value are skipped.
+
 Use `start < end` for an ordinary increasing numeric or DateTime axis. The values must fall within or intersect the visible axis range to appear.
 
 ### Start and size

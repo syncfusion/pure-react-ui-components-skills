@@ -44,6 +44,14 @@ numberFormatter.format(125000.5);
 
 Use the same formatter in chart callbacks and nearby summaries.
 
+## Grouping separator
+
+Set `useGroupingSeparator` on `Chart` to apply the active locale's group separator and grouping pattern to axis labels, data labels, tooltip, trackball and crosshair labels (default `false`).
+
+```tsx
+<Chart useGroupingSeparator={true}>{/* axes and series */}</Chart>
+```
+
 ## Axis number formatting
 
 `ChartAxisLabel` supports global format strings and a formatter callback. The documented formatter signature is:

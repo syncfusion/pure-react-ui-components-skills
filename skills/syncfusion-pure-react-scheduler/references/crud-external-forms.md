@@ -55,6 +55,24 @@ const onDataChangeStart = (args: SchedulerDataChangeEvent) => {
 };
 ```
 
+### Configure drag and drop
+
+Set `eventDrag` to an object to fine-tune dragging (all options optional):
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enable` | `boolean` | `true` | Turns dragging on/off. |
+| `timeMovable` | `boolean` | `true` | Allows a move to change start time, end time and all-day flag. |
+| `resourceMovable` | `boolean` | `true` | Allows a move to change the appointment's resource. |
+| `interval` | `number` | slot length | Snapping interval in minutes. |
+| `excludeSelectors` | `string` | `''` | Comma-separated CSS selectors of cells that do not accept a drop. |
+| `scroll.enable` / `scroll.scrollBy` / `scroll.timeDelay` | `boolean` / `number` / `number` | `true` / `10` / `100` | Auto-scroll while holding an appointment near the view edge. |
+| `navigation.enable` / `navigation.timeDelay` | `boolean` / `number` | `false` / `2000` | Navigate to the previous/next date range when held at the left/right edge for `timeDelay` ms. |
+
+`timeMovable`/`resourceMovable` combinations: both `true` = time and resource can change; only `resourceMovable` = moves between resources keeping time; only `timeMovable` = stays on its resource (including shared multi-resource appointments); both `false` = cannot be dragged (`onDragStart` is not raised) but can still be resized. A drop that leaves the appointment where it was raises no data-change events. These options apply to all appointments and do not affect resizing, drag to create, clipboard or code changes; to block only some appointments, set `args.cancel = true` in `onDragStart`. To create appointments by dragging across empty cells, see [drag-create-inline-edit.md](drag-create-inline-edit.md).
+
+Drag details: keep the data source in state and update it from `onDataChangeStart`, otherwise a drop does not persist. With `timeMovable: false` the appointment keeps its start time, end time and all-day flag even when dragged across the all-day row; with `resourceMovable: false` its resource fields are not changed. The preview shows only the allowed change, and the options are read when a drag starts, so a change applies from the next drag. `onDragStart` receives the booking with the Scheduler's field names (`startTime`, `id`), while `onDataChangeComplete` receives your data keys. Recurring events can be resized too.
+
 ### Drag lifecycle callbacks
 
 Three callbacks manage the drag lifecycle (see also [events-api.md](events-api.md)):

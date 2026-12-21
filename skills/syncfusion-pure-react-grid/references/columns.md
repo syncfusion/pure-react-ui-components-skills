@@ -407,6 +407,39 @@ Pair `pinningSettings.enabled` with `pinningSettings.type: PinScope.Column` to a
 | Numeric range editing with min/max | `type={ColumnType.Number} edit={{ type: EditType.NumericTextBox, params: { min: 0, max: 1000, format: 'N1' }}}` |
 | Date column with strict date filter UI | `type={ColumnType.Date} filter={{ filterBarType: FilterBarType.DatePicker }}` |
 
+## Reorder child columns in a stacked-header chooser
+
+The Column Chooser can display hidden child columns in a multi-level header and reorder child columns while preserving the stacked-header structure. Set `columnChooserSettings.enableReorder` to enable this reordering. The documentation does not establish parent-column visibility toggling as part of this behavior.
+
+```tsx
+const modules = { ColumnChooserModule, ReorderModule, ToolbarModule };
+const columnChooserSettings: ColumnChooserSettings = {
+  enableReorder: true,
+  mode: 'immediate',
+};
+
+<Grid
+ dataSource={orders}
+ showColumnChooser
+  toolbar={['ColumnChooser']}
+  columnChooserSettings={columnChooserSettings}
+  reorderSettings={{ enabled: true }}
+  modules={modules}
+ enableDevMode={false}
+>
+ <Columns>
+   <Column headerText="Customer">
+     <Columns>
+       <Column field="customerName" />
+       <Column field="region" visible={false} />
+     </Columns>
+   </Column>
+ </Columns>
+</Grid>
+```
+
+Import `Grid`, `Columns`, `Column`, `ColumnChooserSettings`, `ColumnChooserModule`, `ReorderModule`, and `ToolbarModule` from `@syncfusion/react-grid`. `orders` must contain the `customerName` and `region` fields. Hidden child columns remain available in the chooser; `enableReorder` lets users reorder children while preserving their stacked-header hierarchy.
+
 ## Constraints specific to columns
 
 - `Column.field` uniqueness: `isPrimaryKey` should be set on exactly one column per grid.

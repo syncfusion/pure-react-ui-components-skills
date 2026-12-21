@@ -90,6 +90,17 @@ identifier. A handful of components also change their root name:
 | `ToolbarComponent` | `<Toolbar>` | `ej2-react-navigations` |
 | `TooltipComponent` | `<Tooltip>` | `ej2-react-popups` |
 | `AccumulationChartComponent` | `<PieChart>` | `ej2-react-charts` |
+| `AccordionComponent` | `<Accordion>` | `ej2-react-navigations` |
+| `BreadcrumbComponent` | `<Breadcrumb>` | `ej2-react-navigations` |
+| `ColorPickerComponent` | `<ColorPicker>` | `ej2-react-inputs` |
+| `QueryBuilderComponent` | `<QueryBuilder>` | `ej2-react-querybuilder` |
+| `RangeNavigatorComponent` | `<RangeNavigator>` | `ej2-react-charts` |
+| `SankeyComponent` | `<Sankey>` | `ej2-react-charts` |
+| `SliderComponent` | `<Slider>` | `ej2-react-inputs` |
+| `SplitterComponent` | `<Splitter>` | `ej2-react-layouts` |
+| `StockChartComponent` | `<StockChart>` | `ej2-react-charts` |
+| `TabComponent` | `<Tabs>` | `ej2-react-navigations` |
+| `TreeViewComponent` | `<TreeView>` | `ej2-react-navigations` |
 
 > Components that already lack the suffix (e.g. `<Form>`, `<Menu>`) keep
 > their name. When in doubt, consult `references/<componentName>.md`.
@@ -128,6 +139,7 @@ segment:
 | `@syncfusion/ej2-react-popups` | `@syncfusion/react-popups` |
 | `@syncfusion/ej2-react-schedule` | `@syncfusion/react-scheduler` |
 | `@syncfusion/ej2-react-splitbuttons` | `@syncfusion/react-splitbuttons` |
+| `@syncfusion/ej2-react-charts` (StockChart) | `@syncfusion/react-stockchart` |
 
 Areas not listed above have not yet been published as Pure React packages —
 do not attempt migration for those.

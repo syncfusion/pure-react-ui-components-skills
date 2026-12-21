@@ -257,6 +257,11 @@ Built-in validation runs during creation, editing, dragging, and resizing of rec
 | The duration of the event must be shorter than how frequently it occurs. Shorten the duration, or change the recurrence pattern in the recurrence event editor. | The event's duration exceeds the selected repeat frequency — e.g. a two-day appointment with a Daily pattern and no interval. |
 | Some months have fewer than the selected date. For these months, the occurrence will fall on the last date of the month. | Creating a recurring appointment on the 31st of each month; shorter months fall back to their last day. |
 | Two occurrences of the same event cannot occur on the same day. | Moving or editing a single occurrence onto a date where another occurrence of the same series already exists. |
+| Cannot reschedule an occurrence of the recurring appointment if it skips over a later occurrence of the same appointment. | Moving or editing a single occurrence past the date of the next or previous occurrence in the series. |
+
+The last two checks apply when a single occurrence is moved or edited. Set `enableRecurrenceValidation` to `false` to turn them off (for example when occurrences may be rescheduled freely); the other checks still run.
+
+Replacing one occurrence: add the replaced occurrence's date to the parent's `recurrenceException`, otherwise the original occurrence still renders. Recurring events show a repeat marker in the lower-right corner. In the Recurrence Editor, bind `value` to state so it stays controlled (it updates `value` and triggers `onChange`), give it a changing `key` when you swap the rule from outside so it re-initializes, and note that a negative `BYSETPOS` such as `-1` means "last". `getRecurrenceDates` returns timestamps (`number[]`).
 
 ## Recurrence Editor component
 
@@ -317,7 +322,7 @@ Limit the repeat-type dropdown with `frequencies` (defaults: `DAILY`, `WEEKLY`, 
 Two utilities turn a rule into actual dates:
 
 - `getRecurrenceDates(startDate, rule, excludeDate?, maximumCount?, viewDate?)` — returns all matching occurrence dates.
-- `getRecurrenceSummary(rule, locale)` — returns a human-readable summary of the rule.
+- `getRecurrenceSummary(rule, locale)` — returns a human-readable summary of the rule. It also accepts an optional `localeObject` for custom locale text.
 
 | Prop | Type | Description |
 |---|---|---|

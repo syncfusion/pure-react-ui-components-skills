@@ -149,7 +149,9 @@ The documented defaults include:
 - `animation`: `{ enable: true, duration: 1000, delay: 0 }`
 - `dashArray`: `""`
 - `field`: `"Close"`
-- `fill`: `""`
+- `fill`: `"#606eff"`
+- `width`: `1`
+- `visible`: `true`
 - `period`: `14`
 
 Do not apply every property to every indicator. Use only the settings meaningful to the selected indicator.

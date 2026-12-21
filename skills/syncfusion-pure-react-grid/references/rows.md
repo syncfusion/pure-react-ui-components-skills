@@ -252,6 +252,23 @@ Like column spanning, but vertical:
 
 Combine `rowSpan` and `colSpan` in the same grid for both directions on identical cells.
 
+## Full-width rows
+
+Use the grid's `fullWidthRow` callback to render selected records across the grid width instead of as normal cells. Return the custom row content for records that match the condition and `null` for ordinary rows. Other rows retain the regular column layout. The documented behavior continues to work after sorting and filtering.
+
+`fullWidthRow` is distinct from `rowTemplate`: use the former when only selected records should span the grid; use `rowTemplate` when replacing the body content for rows.
+
+```tsx
+<Grid
+  fullWidthRow={({ data }) => {
+    const order = data as { OrderID: number; OrderStatus: string };
+    return order.OrderStatus === 'Processing'
+      ? <div>Order {order.OrderID} is processing</div>
+      : null;
+  }}
+/>
+```
+
 ## Methods affecting rows (`GridRef`)
 
 | Method | Use |

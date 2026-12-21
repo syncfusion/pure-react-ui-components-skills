@@ -337,7 +337,7 @@ Use `groupTo` and `groupMode` to combine smaller points into an `Others` slice.
 />
 ```
 
-`Value` groups according to Y values. `Point` groups according to point index. Confirm the installed package's threshold interpretation and test the result with the actual dataset.
+`groupTo` is a string (default `null`, no grouping). With `groupMode="Value"` (default), every point whose absolute Y value is less than or equal to `groupTo` joins the `Others` slice. With `groupMode="Point"`, every point whose index is greater than or equal to `groupTo` joins it (`groupTo="4"` keeps the first four slices). A percentage string is resolved against the sum of all values.
 
 Group only when combining small categories does not hide information users must inspect individually.
 
@@ -357,6 +357,25 @@ Place `PieChartLegend` directly inside `PieChart`.
 ```
 
 The legend defaults to visible, and `toggleVisibility` defaults to `true`. Supported positions include `Auto`, `Top`, `Left`, `Bottom`, `Right`, and `Custom`.
+
+Further `PieChartLegend` props: `layout` (`"Auto" | "Horizontal" | "Vertical"`), `maximumColumns` (used by the `Auto` layout), `reverse`, `inversed` (text before shape), `fixedWidth`, `shape` (`PieLegendShape`, default `"SeriesType"`; `"Image"` needs `imageUrl`), `shapeHeight`/`shapeWidth`/`shapePadding`, `itemPadding`, `title`/`titleStyle`/`titleAlign`/`titleOverflow`/`maxTitleWidth`, `location` (with `position="Custom"`), `height`/`width`, `padding`, `margin`, `containerPadding`, `border`, `background`, `opacity`, `textStyle`, `keyField`, and `accessibility`. `align` is `Left | Center | Right` for horizontal positions and `Top | Center | Bottom` for vertical ones.
+
+### Legend template and formatter
+
+`template` and `formatter` customize each legend label. Both receive `(value, text)`: `value` is the slice value and `text` the default label. They may return a string, `true` (keep the default label), `false` (hide the label), or an `HTMLElement`. `template` may also be a string with `{value}` and `{text}` placeholders. Hovering a template legend item highlights the matching slice like the default legend.
+
+```tsx
+const legendTemplate = (value: number, text: string): HTMLElement => {
+  const item = document.createElement("div");
+  item.style.cssText = "display:flex;gap:8px;align-items:center;";
+  item.textContent = `${text}: ${value}`;
+  return item;
+};
+
+<PieChartLegend visible={true} position="Right" template={legendTemplate} />
+```
+
+`onLegendClick` on `PieChart` receives a `PieLegendClickEvent` (`shape`, `seriesName`, `text`, `cancel`).
 
 Use a bottom legend for many responsive layouts. If the legend becomes longer than the chart itself, reconsider the chart family or group small slices.
 
@@ -386,6 +405,8 @@ Use a formatter or JSX template when the built-in format cannot produce the requ
 />
 ```
 
+Other `PieChartTooltip` props: `showMarker` (default `true`), `fill`, `opacity`, `headerText`, `showHeaderLine`, `textStyle`, `border`, `location`, `enableAnimation` (default `true`), `duration` (300), `fadeOutDuration` (150), `fadeOutMode` (`"Click" | "Move"`, default `"Move"`), and `formatter: (props: { text: string | string[] }) => string | string[] | boolean`. `format` also accepts `${series.name}`. The template argument has `x`, `y`, `tooltip` (the series `tooltipField` value), `seriesIndex`, and `pointIndex`.
+
 Do not make the tooltip the only place where essential slice meaning is available.
 
 ## Exploded slices
@@ -403,7 +424,7 @@ Use package properties for exploded slices.
 />
 ```
 
-Set `explodeAll={true}` to explode every slice on initial load (default `false`). Use explosion sparingly; exploding every slice usually weakens the part-to-whole structure.
+`explode` lets a slice explode on click or touch, `explodeIndex` explodes one slice on first render, and `explodeOffset` (default `"15%"`) sets the distance. Set `explodeAll={true}` to explode every slice on initial load (default `false`). Use explosion sparingly; exploding every slice usually weakens the part-to-whole structure.
 
 `showBorderOnHover` (default `true`) draws a border around the hovered slice. Set it to `false` for a flatter look, for example when `PieChartHighlight` already provides hover feedback.
 
@@ -421,7 +442,129 @@ Use package-provided angle properties only when a partial-circle or rotated comp
 />
 ```
 
-Do not calculate individual slice angles. The chart computes slice geometry from `yField` values.
+Do not calculate individual slice angles. The chart computes slice geometry from `yField` values. `startAngle` defaults to `0` and `endAngle` to `null` (full circle).
+
+### Semi pie / semi donut
+
+A half circle uses `startAngle={270}` with `endAngle={90}`. Exploded slices stay within the half circle.
+
+```tsx
+<PieChartSeries
+  dataSource={data}
+  xField="category"
+  yField="value"
+  startAngle={270}
+  endAngle={90}
+  radius="100%"
+  innerRadius="50%"
+  explode={true}
+  explodeIndex={3}
+  showBorderOnHover={false}
+  border={{ width: 1, color: "white" }}
+/>
+```
+
+## Nested donut (multiple rings)
+
+Add several `PieChartSeries` to one `PieChartSeriesCollection`. Each ring has its own `dataSource`, `radius`, `innerRadius`, `colorField`/`palettes`, and `PieChartDataLabel`; use non-overlapping radii. Legend, tooltip, selection, highlight, and explode are shared across rings. Set `keyField` on `PieChartLegend` to a data field to synchronize legend items across rings.
+
+```tsx
+<PieChart>
+  <PieChartLegend visible={true} />
+  <PieChartTooltip enable={true} />
+  <PieChartSeriesCollection>
+    <PieChartSeries name="Country" dataSource={countryData} xField="x" yField="y"
+      colorField="color" radius="90%" innerRadius="75%" border={{ color: "#FFFFFF", width: 2 }}>
+      <PieChartDataLabel visible={true} name="text" position="Outside" />
+    </PieChartSeries>
+    <PieChartSeries name="Region" dataSource={regionData} xField="x" yField="y"
+      colorField="color" radius="67%" innerRadius="35%" border={{ color: "#FFFFFF", width: 2 }}>
+      <PieChartDataLabel visible={true} name="text" position="Inside" />
+    </PieChartSeries>
+  </PieChartSeriesCollection>
+</PieChart>
+```
+
+## Gradients
+
+Nest `PieChartLinearGradient` or `PieChartRadialGradient` inside `PieChartSeries`, with at least two valid `PieChartGradientColorStop` children. Coordinates are fractions (`0`-`1`) or percentage strings.
+
+```tsx
+import {
+  PieChartGradientColorStop,
+  PieChartLinearGradient,
+  PieChartRadialGradient,
+} from "@syncfusion/react-charts";
+
+<PieChartSeries dataSource={data} xField="category" yField="value">
+  <PieChartLinearGradient x1={0} y1={0} x2={1} y2={0}>
+    <PieChartGradientColorStop offset={0} color="#FF0000" />
+    <PieChartGradientColorStop offset={100} color="#0000FF" opacity={0.8} />
+  </PieChartLinearGradient>
+</PieChartSeries>
+
+<PieChartSeries dataSource={data} xField="category" yField="value">
+  <PieChartRadialGradient cx={0.5} cy={0.5} r={0.5}>
+    <PieChartGradientColorStop offset={0} lighten={0.3} />
+    <PieChartGradientColorStop offset={100} brighten={-0.2} />
+  </PieChartRadialGradient>
+</PieChartSeries>
+```
+
+- `PieChartLinearGradient`: `x1`, `y1`, `x2`, `y2` (defaults `0, 0, 1, 0`, left to right).
+- `PieChartRadialGradient`: `cx`, `cy`, `r` (default `0.5`, equal to the outer radius), `fx`, `fy` (default to `cx`/`cy`).
+- `PieChartGradientColorStop`: `offset` (`0`-`100` or `"50%"`), `color` (omit to use each slice's own color), `opacity`, `lighten`, `brighten`.
+
+For a per-point gradient, set `linearGradient` or `radialGradient` (with a `gradientColorStop` array) on the `pointRender` argument. A valid point gradient wins over the series gradient and the solid color.
+
+## Per-point customization (`pointRender`)
+
+`PieChart.pointRender` receives `{ color, pointIndex, xValue, yValue, pattern, linearGradient?, radialGradient? }`. Returning a string sets that slice's solid fill; assigning `pattern` or a gradient on the argument customizes it further.
+
+```tsx
+<PieChart
+  pointRender={(e) => (Number(e.yValue) > 40 ? "#C62828" : e.color)}
+>
+  {/* chart children */}
+</PieChart>
+```
+
+## Empty points and other series options
+
+```tsx
+<PieChartSeries
+  dataSource={data}
+  xField="category"
+  yField="value"
+  emptyPointSettings={{ mode: "Average", fill: "#A8A8A8" }}
+  borderRadius={8}
+  border={{ width: 1, color: "#FFFFFF" }}
+  opacity={0.9}
+  tooltipField="detail"
+  animation={{ enable: true, duration: 1000, delay: 0 }}
+/>
+```
+
+- `emptyPointSettings.mode`: `"Zero" | "Drop" | "Average"` (default `"Drop"`), plus `fill` and `border`. `null`/`undefined` Y values are empty points.
+- `borderRadius` rounds slice corners; `border` outlines slices; `opacity` is 0-1; `visible` hides the series.
+- `tooltipField` maps a data field to the tooltip template's `tooltip` value.
+- `animation` is `{ enable, duration, delay }` (defaults `true`, `1000`, `0`).
+- `query` applies only to `DataManager` sources; see [remote-data.md](data-binding/remote-data.md).
+
+## Other root and element props
+
+- `PieChart`: `noDataTemplate` (string or function, shown when every series source is empty), `useGroupingSeparator` (locale thousands separator in labels and tooltip), `theme`, `background`, `backgroundImage`, `border`, `margin`, `id`.
+- `PieChartTitle` / `PieChartSubtitle`: `text`, `font`, `align`, `position` (`Top | Right | Bottom | Left | Custom`), `textOverflow`, `x`, `y`, `background`, `border`, `accessibility`.
+- `PieChartDataLabel`: `showZero` (default `true`), `fill`, `font`, `border`, `rx`, `ry`, `rotationAngle`, `enableRotation`, and `formatter: ({ index, text }) => string`.
+
+```tsx
+<PieChart
+  useGroupingSeparator={true}
+  noDataTemplate={() => <div>No data available</div>}
+>
+  {/* chart children */}
+</PieChart>
+```
 
 ## Radius and center
 
@@ -518,9 +661,11 @@ Hover highlight and click selection are configured with `PieChartHighlight` and 
 
 `PieChartHighlight` props: `mode` (`"None" | "Point"`), `fill` (highlight color), `pattern` (`PieSelectionPattern`).
 
-`PieChartSelection` props: `mode` (`"None" | "Point"`), `allowMultiSelection` (default `false`), `selectedDataIndexes` (`{ pointIndex }[]`, slices selected on first render), `pattern` (`PieSelectionPattern`).
+`PieChartSelection` props: `mode` (`"None" | "Point"`), `allowMultiSelection` (default `false`), `selectedDataIndexes` (`{ seriesIndex?, pointIndex? }[]`, slices selected on first render; both default to `0`, and `seriesIndex` picks the ring of a nested donut), `pattern` (`PieSelectionPattern`).
 
 `PieSelectionPattern` values: `None`, `Chessboard`, `Dots`, `DiagonalForward`, `Crosshatch`, `Pacman`, `DiagonalBackward`, `Grid`, `Turquoise`, `Star`, `Triangle`, `Circle`, `Tile`, `HorizontalDash`, `VerticalDash`, `Rectangle`, `Box`, `VerticalStripe`, `HorizontalStripe`, `Bubble`. Patterns give a non-color cue for selected slices, which helps color-blind users and grayscale printing.
+
+In a nested donut, multi-selection indexes may span rings, and changing `selectedDataIndexes` or `explode` props updates the chart immediately.
 
 Pie selection supports only `Point` mode. The Cartesian `ChartSelection` / `ChartHighlight` components and their `Series` / `Cluster` modes do not apply to `PieChart`.
 
@@ -558,7 +703,7 @@ With `coordinateUnit="Point"`, the annotation is anchored to the slice whose `x`
 
 ## Export
 
-Pie charts support the same `exportChart` and `print` functions as Cartesian charts, including `XLSX` and `CSV` data export. See [print-and-export.md](./print-and-export.md).
+The `PieChart` ref type is `IPieChart`; it exposes no public `refresh` or `destroy` method. Pie charts support the same `exportChart` and `print` functions as Cartesian charts, including `XLSX` and `CSV` data export. See [print-and-export.md](./print-and-export.md).
 
 ## Responsive layout
 
@@ -655,7 +800,9 @@ Also provide a text summary or synchronized data table for precise values.
 
 ## Events
 
-Use event props documented by `PieChart`, not Cartesian event types.
+Keyboard: with `accessibility.focusable` on, Tab moves focus across slices and legend items (showing tooltip and highlight), Enter or Space activates a legend item or selects the focused slice, and Esc dismisses the tooltip.
+
+Use event props documented by `PieChart`, not Cartesian event types. Available: `onPointClick` (`PiePointClickEvent`: `pointIndex`, `seriesIndex`, `x`, `y`), `onLegendClick`, `onClick`, `onMouseMove`, `onMouseEnter`, `onMouseLeave` (`PieChartMouseEvent`: `target`, `x`, `y`), and `onResize` (`PieResizeEvent`: `previousSize`, `currentSize`).
 
 ```tsx
 import type {

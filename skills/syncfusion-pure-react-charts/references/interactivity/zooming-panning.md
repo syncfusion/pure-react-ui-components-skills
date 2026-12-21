@@ -234,6 +234,8 @@ The Pure React scrollbar is axis-owned configuration.
 `ChartScrollbarProps` documents:
 
 - `enable`: enables the scrollbar for its axis; default `true`
+- `pointsLength`: total point count for lazy loading on a Double or Logarithmic axis; default `null`
+- `range`: `{ minimum, maximum }` complete virtual range for lazy loading on a DateTime axis; both must be valid dates with minimum earlier than maximum; default `{ minimum: null, maximum: null }`
 - `enableZoom`: allows resizing the selected range; default `false`
 - `position`: places the scrollbar relative to the axis
 - `thickness`: scrollbar thickness; default `14`
@@ -244,6 +246,36 @@ The Pure React scrollbar is axis-owned configuration.
 - `resizeCircle`: styles scrollbar resize handles
 
 Use `thickness`, not `height`.
+
+## Scrollbar lazy loading
+
+With `pointsLength` (Double/Logarithmic) or `range` (DateTime), the series data source holds only the visible window. Fetch new data in `onScrollEnd` from `args.currentRange`. `onScrollStart` fires once at drag start, `onScrollChanged` fires repeatedly during the drag (keep it lightweight), and `onScrollEnd` fires once at the end. All receive `ChartScrollEvent` (`axisValueType`, `axisName`, `previousRange`, `currentRange`, `zoomFactor`, `zoomPosition`).
+
+```tsx
+import { useState } from "react";
+import { Chart, ChartPrimaryXAxis, ChartScrollbar, ChartSeriesCollection, ChartSeries } from "@syncfusion/react-charts";
+import type { ChartScrollEvent } from "@syncfusion/react-charts";
+
+const makeData = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => ({ x: from + i, y: Math.sin((from + i) / 10) * 50 }));
+
+export default function LazyScroll() {
+  const [data, setData] = useState(makeData(0, 49));
+  const onScrollEnd = (args: ChartScrollEvent): void => {
+    setData(makeData(Math.floor(args.currentRange.minimum as number), Math.ceil(args.currentRange.maximum as number)));
+  };
+  return (
+    <Chart onScrollEnd={onScrollEnd}>
+      <ChartPrimaryXAxis valueType="Double">
+        <ChartScrollbar enable={true} pointsLength={1000} />
+      </ChartPrimaryXAxis>
+      <ChartSeriesCollection>
+        <ChartSeries dataSource={data} xField="x" yField="y" type="Line" animation={{ enable: false }} />
+      </ChartSeriesCollection>
+    </Chart>
+  );
+}
+```
 
 ## Scrollbar position
 
@@ -278,6 +310,17 @@ Keep `enableZoom={false}` when the scrollbar should change only the visible posi
 ```
 
 When `enableZoom={true}`, users can resize the thumb to change the visible zoom range.
+
+## Resize handle styling
+
+`resizeCircle` (only relevant with `enableZoom={true}`) styles the handles on the scrollbar thumb: `circleColor` (`'#E6E6E6'`), `borderColor` (`'#9E9E9E'`), `borderWidth` (`1`), `arrowColor` (`'#6E6E6E'`).
+
+```tsx
+<ChartScrollbar
+  enableZoom={true}
+  resizeCircle={{ circleColor: "#FFFFFF", borderColor: "#0078D4", borderWidth: 2, arrowColor: "#0078D4" }}
+/>
+```
 
 ## Initial zoom range
 

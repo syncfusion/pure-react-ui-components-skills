@@ -2,6 +2,14 @@
 
 Manage Scheduler events using an external form instead of the built-in editor. This approach provides complete control over the form layout, validation, and user experience for creating and editing events.
 
+## Contents
+
+- [Three core methods for programmatic event management](#three-core-methods-for-programmatic-event-management)
+- [Building an external form](#building-an-external-form)
+- [Handling all-day and spanned events](#handling-all-day-and-spanned-events)
+- [Validation](#validation)
+- [Related APIs](#related-apis)
+
 ## Three core methods for programmatic event management
 
 ### 1. Create events with addEvent()
@@ -420,6 +428,13 @@ const handleSave = () => {
 };
 ```
 
+## Reading cell and event details
+
+- `getCellDetails(cells)` returns `startTime`, `endTime`, `isAllDay` and `element` of the given cell(s), or of the selected cells when nothing is passed. It returns `null` when there is no cell.
+- `getEventDetails(element)` returns the appointment data of the given appointment element, or `null`. `SchedulerEventClickEvent` exposes `args.element` for this call.
+- `saveEvent(data)` needs the record's id, otherwise the wrong record or none is updated.
+- Create the data array once (state initializer) and generate new ids from a ref; the Scheduler adds, changes and removes records in this array.
+
 ## Related APIs
 
 - [Scheduler.addEvent()](https://react.syncfusion.com/react-ui/scheduler/#methods-addEvent)
@@ -427,4 +442,4 @@ const handleSave = () => {
 - [Scheduler.deleteEvent()](https://react.syncfusion.com/react-ui/scheduler/#methods-deleteEvent)
 - [Scheduler.onEventClick()](https://react.syncfusion.com/react-ui/scheduler/#events-onEventClick)
 - [Scheduler.onCellClick()](https://react.syncfusion.com/react-ui/scheduler/#events-onCellClick)
-- [Event model interface](./events-data.md#event-fields)
+- [Event model interface](./events-data.md#built-in-event-fields)

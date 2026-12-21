@@ -1,10 +1,9 @@
 ---
 name: syncfusion-pure-react-scheduler
 description: >
-  Build, configure, and customize the Syncfusion React Scheduler (@syncfusion/react-scheduler) — an event calendar component with Day, Week, Work Week, Month, Agenda, and Timeline views, plus recurring events, resource grouping, drag-and-drop, resizing, editor/quick-popup customization, load-on-demand data binding, timezones, localization, and accessibility. 
-  
-  Use this skill whenever the user mentions a scheduler, event calendar, appointment calendar, booking/booking-calendar, agenda, timetable, resource planner, or timeline in a React app. Use it whenever they ask to create/add/edit/delete/drag/resize appointments or set up recurring meetings in React. Use it when wiring a React Scheduler to local state, REST/OData/Web API endpoints, resources (rooms, staff, doctors, equipment), or custom editor forms or apply/update theme — even if they never say the word "scheduler. Also use it when they ask to change, switch, or update 
-  the Scheduler's theme (Bootstrap, Material, Tailwind)"
+  Build and customize the Syncfusion React Scheduler (@syncfusion/react-scheduler): Day, Week, Work Week, Month, Year, Agenda, Timeline and Timeline Year views, recurring events, resource grouping, drag-and-drop, drag-to-create, inline editing, clipboard copy/paste, resizing, editor and popup customization, remote, load-on-demand and lazy-loaded data, virtual scrolling, min/max dates, timezones, localization, accessibility and themes.
+
+  Use whenever the user mentions a scheduler, event or appointment calendar, booking calendar, agenda, timetable, year planner, fiscal or academic calendar, shift rota, resource planner or timeline in a React app. Also use it to add, edit, delete, drag, resize or copy appointments, set up recurring meetings, wire rooms, staff or equipment resources (even thousands), restrict bookable dates, or switch the Bootstrap, Material or Tailwind theme, even if "scheduler" is never said.
 metadata:
   author: "Syncfusion Inc"
   version: "36.1.28"
@@ -19,7 +18,9 @@ Guide the user's React Scheduler work end-to-end: choosing views, binding event 
 Read this skill before doing any of the following in a React project:
 
 - **Setting up** — Installing package, adding CSS/theme, rendering a first scheduler
-- **Choosing views** — Day, Week, Work Week, Month, Agenda, or Timeline views
+- **Choosing views** — Day, Week, Work Week, Month, Year, Agenda, Timeline, or Timeline Year views
+- **Quick entry** — Drag to create, inline editing, clipboard copy/cut/paste
+- **Scale and limits** — Virtual scrolling, lazy loading, `minDate`/`maxDate` restriction
 - **Binding data** — Connecting to local state, remote services (REST/OData), or load-on-demand
 - **Adding events** — CRUD operations (create, read, update, delete) with editors or custom forms
 - **Recurrence** — Configuring daily/weekly/monthly/yearly repeat rules from the iCalendar spec
@@ -47,6 +48,11 @@ This skill is designed for quick access — read only what you need now. Use the
 | **I need project setup steps and prerequisites** | [setup.md](references/setup.md) — Installing the package, theme CSS options, controlled vs uncontrolled modes |
 | **I need to understand how Scheduler works** | [architecture-overview.md](references/architecture-overview.md) — Component structure, data flow, mental models |
 | **I want to choose and configure views** | [views.md](references/views.md) — Day, Week, Work Week, Month, Agenda (or [timeline-views.md](references/timeline-views.md) for timeline) |
+| **I need a year planner, fiscal/academic year, or quarter/semester range** | [year-views.md](references/year-views.md) — `YearView`, `TimelineYearView`, `firstMonthOfYear`, `monthsCount`, `interval` |
+| **I need copy/cut/paste of appointments** | [clipboard.md](references/clipboard.md) — `clipboard` settings, shortcuts, paste validation events |
+| **I need to create events by dragging or inline typing** | [drag-create-inline-edit.md](references/drag-create-inline-edit.md) — `dragToCreate`, `inlineEditing`, drag-create events |
+| **I have many resources (hundreds/thousands) or large remote data per resource** | [virtualization.md](references/virtualization.md) — `allowVirtualScrolling`, `enableLazyLoading` |
+| **I need to restrict the bookable date range** | [date-range-restriction.md](references/date-range-restriction.md) — `minDate`, `maxDate` |
 | **I need to bind event data** | [events-data.md](references/events-data.md) — Local state, remote services, load-on-demand, DataManager |
 | **I need to understand event structure** | [event-fields.md](references/event-fields.md) — Event fields, custom mapping, TypeScript interfaces |
 | **I need all event types (all-day, recurring, etc.)** | [event-types.md](references/event-types.md) — Event categories, overlapping events, conflict handling |
@@ -60,13 +66,14 @@ This skill is designed for quick access — read only what you need now. Use the
 | **I need to customize the editor or quick popup** | [editor-and-popups.md](references/editor-and-popups.md) — Editor fields, validation, quick-popup rendering, tooltips |
 | **I need to add a right-click context menu** | [context-menu.md](references/context-menu.md) — Context menu integration for cells and events |
 | **I need to customize header/toolbar** | [header.md](references/header.md) — Header toolbar, reordering items, custom controls |
-| **I need to group by resources (rooms, staff)** | [resources-grouping.md](references/resources-grouping.md) — Resources, grouping patterns (hierarchical, date-first, sequential) |
+| **I need to group by resources (rooms, staff)** | [resources-grouping.md](references/resources-grouping.md) — Resources, grouping patterns (hierarchical, date-first, sequential), resource colors, work hours, header tooltip, adaptive mobile grouping |
 | **I need custom event/cell/header rendering** | [templates-ui.md](references/templates-ui.md) — Event templates, cell templates, header customization |
 | **I need to handle callbacks and events** | [events-api.md](references/events-api.md) — Callbacks, event lifecycle, data/error events, editor hooks |
 | **I need multiple languages, RTL, or custom date formats** | [globalization-accessibility.md](references/globalization-accessibility.md) — L10n, date formats, RTL, timezones, ARIA, keyboard nav |
 | **I need to integrate Dialog, ContextMenu, DatePicker, etc.** | [related-components.md](references/related-components.md) — Dependency component APIs, Scheduler integration and common feature |
 | **I need to apply, change, or update a theme ( Material, Tailwind, or Bootstrap)** | [setup.md](references/setup.md) — Theme integration, installation, CSS import paths, and setup instructions for all themes |
 | **I want a complete end-to-end example** | [solutions.md](references/solutions.md) — Real-world use case combining multiple features |
+| **I'm finishing, committing, or stuck on repeated errors** | [guardrails.md](references/guardrails.md) — Stop gate evidence, circuit breaker, commit gate, config protection, high-risk actions, lessons learned |
 | **I need to register a license key** | [registering-license-keys.md](references/registering-license-keys.md) — License key registration methods for removing runtime notices |
 
 ## Mental Model
@@ -82,7 +89,7 @@ A scheduler renders on three pillars:
 **Quick orientation snippet:**
 
 ```tsx
-import { DayView, WeekView, WorkWeekView, MonthView, Scheduler, EventSettings } from '@syncfusion/react-scheduler';
+import { DayView, WeekView, WorkWeekView, MonthView, AgendaView, Scheduler, EventSettings } from '@syncfusion/react-scheduler';
 
 const data = [
     { Id: 1, Subject: 'Team Meeting', StartTime: new Date(2026, 0, 12, 10, 0), EndTime: new Date(2026, 0, 12, 11, 0) }
@@ -122,7 +129,7 @@ export default function App() {
    - Event and cell rendering (`references/templates-ui.md`)
 8. Apply theme integration: Material, Tailwind, or Bootstrap (`references/setup.md`)
 9. Finish with globalization/accessibility: locale, date/time formats, RTL, ARIA, keyboard support (`references/globalization-accessibility.md`).
-10. **Verify before handing off:** run the API grounding check, the fast verification check, and the self-review checklist below. Do not present the work as complete until they pass.
+10. **Verify before handing off:** run the API grounding check, the fast verification check, and the self-review checklist below, and apply the lifecycle gates in `references/guardrails.md` (stop-gate evidence, commit gate, config protection, high-risk action gating, lessons learned). Do not present the work as complete until they pass.
 
 **Dependency components first:** if the user's prompt or any step above needs another component (a dropdown, date/time picker, form input, dialog, context menu, tooltip, drag-and-drop utility, data manager, etc.) — whether to integrate it with the Scheduler or just to access its info — read `references/related-components.md` (the machine-readable documentation for related React components) before writing any code that uses it. Do not recall those components' APIs from memory.
 
@@ -138,7 +145,9 @@ These are the out-of-the-box behaviors when you create a Scheduler without speci
 - **Time format:** 12-hour for `en-US`, 24-hour for most other locales (derived from locale)
 - **Timezone:** User's browser/system timezone (when none set explicitly; see `references/globalization-accessibility.md`)
 - **All-day events:** Not timezone-converted; displayed in user's local timezone
-- **Interactions:** Drag-and-drop and resizing enabled by default (`eventDrag` and `eventResize` props)
+- **Interactions:** Drag-and-drop, resizing and drag to create enabled by default (`eventDrag`, `eventResize`, `dragToCreate` props); clipboard and inline editing are **off** by default (`clipboard.enable`, `inlineEditing`)
+- **Date range:** `minDate` `1900-01-01`, `maxDate` `2099-12-31`
+- **Virtualization:** `allowVirtualScrolling` and `enableLazyLoading` default to `false` and apply only to grouped views
 - **CRUD validation:** Built into the editor (field validation, date/time validation)
 - **Recurrence:** Supports daily, weekly, monthly, yearly rules per the iCalendar spec
 - **Accessibility:** WCAG 2.2, Section 508, and ARIA compliant; full keyboard navigation ("Alt+1" = Day, "Alt+2" = Week, etc.; see `references/globalization-accessibility.md`)
@@ -209,7 +218,12 @@ The single most common Scheduler bug is data that renders nothing because its fi
 If the same import, prop, or type error persists after **two** fix attempts, stop editing:
 
 1. Re-read the specific reference file that owns that API — the mental model that produced two wrong fixes will produce a third.
-2. If the correct API is in the reference, apply it. If it is genuinely absent, treat it as an API-grounding gap: report to the user what you were trying to do, what you tried, and what the references do (and don't) cover. Do not synthesize an API to break the loop.
+2. Build a diagnostic (a minimal reproduction, a data-flow trace of one sample event, or a decision matrix) as described in `references/guardrails.md`. If the diagnostic-assisted attempt also fails, stop and report: what fails, what was tried, what the diagnostic showed.
+3. If the correct API is in the reference, apply it. If it is genuinely absent, treat it as an API-grounding gap: report to the user what you were trying to do, what you tried, and what the references do (and don't) cover. Do not synthesize an API to break the loop.
+
+### 5a. Config protection and high-risk actions
+
+Do not weaken tests, lint, type or CI configuration to make a Scheduler change pass; fix the code or propose the config change to the user. Stop and ask before destructive or access-changing operations such as deleting remote event data, changing CORS/auth on the events endpoint, or deploying. Details: `references/guardrails.md`.
 
 ### 6. Self-review checklist (before handoff)
 

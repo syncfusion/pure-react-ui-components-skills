@@ -1,6 +1,6 @@
 ---
 name: grouping-and-aggregates
-description: Group rows by columns and compute footer / caption aggregates for the Syncfusion React Data Grid — GroupSettings, GroupType ('GroupRows'/'SingleColumn'/'MultipleColumns'), shouldExpandGroup, groupCaptionAggregateType, aggregates with Sum/Average/Min/Max/Count/TrueCount/FalseCount/Custom, footerTemplate, and cellClass. Load when grouping rows, building aggregate footers, computing custom summaries, or styling group captions.
+description: Group rows, select group descendants, and compute footer or caption aggregates for the Syncfusion React Data Grid — GroupSettings, GroupType, aggregate types, templates, and selection modes. Load when grouping rows, cascading checkbox selection, or summarizing grouped data.
 ---
 
 # Grouping & aggregates
@@ -225,6 +225,43 @@ await gridRef.current?.clearGroupingAsync();
 ```
 
 Pair with `groupColumnAsync` + the `onGroup` event (with `OnGroupArgs.action` of `'add' | 'remove' | 'removeall'`) so UI state mirrors the async result.
+
+## Select group descendants
+
+With checkbox selection and `GroupModule`, configure `selectionSettings.groupSelects` using `GroupSelectType`:
+
+| Value | Selection behavior |
+|---|---|
+| `GroupSelectType.Self` | Selects only the group record. |
+| `GroupSelectType.Descendants` | Selects the group and its descendants. |
+| `GroupSelectType.FilteredDescendants` | Selects only descendants present in the filtered result. |
+
+```tsx
+const modules = { GroupModule, FilterModule };
+const selectionSettings: SelectionSettings = {
+  enabled: true,
+  mode: 'Multiple',
+  groupSelects: GroupSelectType.FilteredDescendants,
+};
+
+<Grid
+  dataSource={employees}
+  groupSettings={{ enabled: true, columns: ['department'] }}
+  sortSettings={{ enabled: true }}
+  filterSettings={{ enabled: true, type: 'CheckBox' }}
+  selectionSettings={selectionSettings}
+  modules={modules}
+  enableDevMode={false}
+>
+  <Columns>
+    <Column type="checkbox" width="50" />
+    <Column field="department" visible={false} />
+    <Column field="name" />
+  </Columns>
+</Grid>
+```
+
+Use `GroupSelectType.Self` for only the group record or `GroupSelectType.Descendants` for all descendants, regardless of filter. `employees` must have `department` and `name` fields. The hierarchy-selection source uses `groupSelects` in its code examples but names `groupSelectType` in explanatory prose; the example documents `groupSelects`. If installed types disagree, verify the package API.
 
 ## Constraints & guardrails
 

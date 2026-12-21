@@ -51,8 +51,13 @@ The current Pure React `Chart` API documents:
 - `onMultiLevelLabelClick`
 - `onPointClick`
 - `onResize`
+- `onScrollChanged`
+- `onScrollEnd`
+- `onScrollStart`
 - `onZoomEnd`
 - `onZoomStart`
+
+The scroll events take `ChartScrollEvent`; the zoom events take `ZoomStartEvent` / `ZoomEndEvent`; `onResize` takes `ResizeEvent`. All of these types are exported from the package root.
 
 Use the exact `on`-prefixed names. Do not reuse EJ2 names such as `click`, `legendClick`, `mouseMove`, `zoomStart`, or `zoomComplete`.
 
