@@ -2,17 +2,6 @@
 
 The React Scheduler's header (toolbar) is highly customizable, enabling you to control navigation, view switching, and add custom controls for domain-specific actions.
 
-## Contents
-
-- [SchedulerHeader component](#schedulerheader-component)
-- [Customizing header layout](#customizing-header-layout)
-- [Hiding header elements](#hiding-header-elements)
-- [Overflow handling](#overflow-handling)
-- [Styling the header](#styling-the-header)
-- [DateRange template customization](#daterange-template-customization)
-- [Complete example](#complete-example)
-- [Related APIs](#related-apis)
-
 ## SchedulerHeader component
 
 The core of header customization is the Scheduler's `header` property, which accepts a function that returns a `SchedulerHeader` component. This gives you full control over the toolbar's structure, layout, and behavior.
@@ -34,15 +23,13 @@ The `SchedulerHeader` exposes several properties to configure individual toolbar
 
 ### Built-in toolbar items
 
-| Item | Purpose | Keyboard Shortcut (Windows / macOS) |
+| Item | Purpose | Keyboard Shortcut |
 |---|---|---|
-| `Today` | Navigate to the current date | Shift+Alt+Y / Shift+Option+Y |
-| `Previous` | Move to the previous date range | Ctrl+← / Command+← |
-| `Next` | Move to the next date range | Ctrl+→ / Command+→ |
+| `Today` | Navigate to the current date | Ctrl+T |
+| `Previous` | Move to the previous date range | Ctrl+← |
+| `Next` | Move to the next date range | Ctrl+→ |
 | `DateRange` | Display the currently visible date period | (display only) |
-| `ViewSwitcher` | Toggle between views (Day, Week, Month, etc.) | Alt+Number (1–6) / Option+Number (1–6) |
-
-Custom header rendering: the render function receives the built-in nodes as `props.previous`, `props.dateRange`, `props.next`, `props.today` and `props.viewSwitcher` (plus `props.children`). Render those nodes yourself to reorder them; custom children replace the default order. When every item is hidden, also set `header={false}` to remove the empty toolbar.
+| `ViewSwitcher` | Toggle between views (Day, Week, Month, etc.) | Alt+[1-5] |
 
 ## Customizing header layout
 
@@ -319,4 +306,4 @@ export default function App() {
 - [Scheduler.header](https://react.syncfusion.com/react-ui/scheduler/#prop-header)
 - [SchedulerHeader props](https://react.syncfusion.com/react-ui/scheduler/#prop-schedulerheader)
 - [ToolbarItem documentation](https://react.syncfusion.com/react-ui/toolbar/#tools)
-- [Keyboard navigation shortcuts](./globalization-accessibility.md#keyboard-interaction)
+- [Keyboard navigation shortcuts](./globalization-accessibility.md#keyboard-navigation)

@@ -1,6 +1,6 @@
 ---
 name: tree-data
-description: Hierarchical Tree Data display in the Syncfusion React Data Grid — `isTreeMode`, nested and self-referential hierarchical rendering, sorting/filtering, aggregates. Load for hierarchy rendering; use tree-grid-operations for tree-specific editing, movement, paging, and context menus.
+description: Hierarchical Tree Data display in the Syncfusion React Data Grid — `isTreeMode`, nested vs self-referential data binding, tree-column expander UI, sorting/filtering that preserves parent-child relationships, and aggregates inside the tree grid. Load when displaying hierarchical data, building org-chart style tables, rendering file-folder structures, or enabling multi-level drill-down.
 ---
 
 # Tree Data (hierarchical grid)
@@ -12,34 +12,17 @@ The Tree Grid enables parent-child record relationships inside the tabular surfa
 ## Enabling tree data
 
 ```tsx
-import {
-  Grid, Columns, Column, Aggregates, AggregateRow, AggregateColumn,
-  TreeDataModule, AggregateModule, AggregateType,
-} from '@syncfusion/react-grid';
+import { Grid, Columns, Column, TreeDataModule } from '@syncfusion/react-grid';
 
-const modules = { TreeDataModule, AggregateModule };
-const data = [{
-  id: 1, name: 'Parent', costs: 100,
-  children: [{ id: 2, name: 'Child', costs: 50 }],
-}];
+const modules = { TreeDataModule };
 
 <Grid
-  dataSource={data}
+  dataSource={hierarchicalData}
   isTreeMode={true}
   modules={modules}
-  treeColumnIndex={1}
-  treeDataChildrenField="children"
->
-  <Columns>
-    <Column field="id" isPrimaryKey={true} />
-    <Column field="name" />
-  </Columns>
-  <Aggregates>
-    <AggregateRow>
-      <AggregateColumn field="costs" type={AggregateType.Sum} format="C2" />
-    </AggregateRow>
-  </Aggregates>
-</Grid>;
+  treeColumnIndex={1}                  // column index whose row renders the expander UI
+  treeDataChildrenField="subDepartments"
+/>
 ```
 
 | Property | Purpose |
@@ -56,19 +39,73 @@ const data = [{
 
 Use when the parent row already owns its child array.
 
-Set `treeDataChildrenField` to the child-array field, as in the enabling example. `treeColumnIndex` controls which column displays the expander icon.
+```ts
+type Unit = {
+  unitId: string;
+  unitName: string;
+  departmentType: string;
+  subDepartments?: Unit[];
+};
+
+const data: Unit[] = [
+  {
+    unitId: 'HSP-1000',
+    unitName: 'Metropolitan Medical Center',
+    departmentType: 'Hospital',
+    subDepartments: [
+      { unitId: 'DEP-1001', unitName: 'Emergency Department', departmentType: 'Department',
+        subDepartments: [
+          { unitId: 'UNT-1002', unitName: 'Critical Care Unit',  departmentType: 'Specialized Unit' },
+          { unitId: 'UNT-1003', unitName: 'Diagnostic Center',    departmentType: 'Specialized Unit' },
+        ],
+      },
+      /* … */
+    ],
+  },
+];
+```
+
+`treeDataChildrenField="subDepartments"` recursively walks the structure. The `treeColumnIndex` controls which column displays the expander icon.
 
 ## Self-referential data binding
 
 Use when records are stored flat with parent-id references.
 
-For flat records, set `treeDataIdMapping` to the unique ID field and `treeDataParentIdField` to the parent-ID field; root records use `null` as the parent ID. The grid auto-builds the hierarchy. Sort-friendly record lookup uses `treeDataIdMapping` as the row identifier; resolve duplicates before sending data to the grid.
+```ts
+const data = [
+  { catalogId: 1, parentId: null, productName: 'Electronics',              /* … */ },
+  { catalogId: 2, parentId: 1,    productName: 'Electronics Consumer Devices', /* … */ },
+];
+
+<Grid
+  dataSource={data}
+  isTreeMode={true}
+  modules={modules}
+  treeColumnIndex={1}
+  treeDataIdMapping="catalogId"
+  treeDataParentIdField="parentId"
+/>
+```
+
+The grid auto-builds the hierarchy from the IDs. Sort-friendly record lookup uses `treeDataIdMapping` as the row identifier; resolve duplicates before sending data to the grid.
 
 ## Tree-grid filtering
 
-FilterBar, Menu, Excel, and CheckBox modes work with tree data. Filtering preserves the parent-child hierarchy. See [filtering.md](./filtering.md) for mode configuration.
+Filter bar / menu / Excel / CheckBox modes all work with tree data. Sort by the filtered column, but parent-child expansion is preserved automatically.
 
-`filterSettings.type` accepts `'FilterBar'` (the default), `'Menu'`, `'Excel'`, and `'CheckBox'`. Per-column filter bar types use `filter.filterBarType`:
+```tsx
+const [filterSettings] = useState<FilterSettings>({ enabled: true, type: 'CheckBox' });
+
+<Grid
+  filterSettings={filterSettings}
+  isTreeMode={true}
+  treeColumnIndex={2}
+  treeDataChildrenField="subtasks"
+  modules={{ TreeDataModule, FilterModule, PagerModule }}
+/>
+```
+
+Per-column filter bar type is supported via `filter.filterBarType`:
 
 | Column | `filter.filterBarType` |
 |---|---|
@@ -76,25 +113,80 @@ FilterBar, Menu, Excel, and CheckBox modes work with tree data. Filtering preser
 | number | `FilterBarType.NumericTextBox` |
 | date | `FilterBarType.DatePicker` |
 
-For `FilterBarType.TextBox`, expressions like `>10`, `=Pending`, and `*Lead*` are supported. `enableFilterBarOperator: true` adds an operator dropdown in FilterBar mode. For example, `filterSettings={{ enabled: true, type: 'CheckBox' }}` enables checkbox filtering.
-Import `FilterSettings`, `FilterBarType`, and `FilterModule` from `@syncfusion/react-grid`; register `FilterModule` with `TreeDataModule`. See [filtering.md](./filtering.md) for mode details.
+For `FilterBarType.TextBox`, expressions like `>10`, `=Pending`, `*Lead*` apply. `enableFilterBarOperator: true` adds an operator dropdown to each filter bar cell.
 
 ## Tree-grid sorting
 
-Set `sortSettings={{ enabled: true }}` on the Tree Grid. Multi-sort uses Ctrl-click to add a column and Shift-click to remove one. Use `GridRef.sortByColumn`, `clearSort`, or `removeSortColumn` for programmatic sorting; see [sorting.md](./sorting.md).
+```tsx
+<Grid
+  sortSettings={{ enabled: true }}
+  isTreeMode={true}
+  modules={{ TreeDataModule, PagerModule }}
+/>
+```
+
+Multi-sort: hold <kbd>Ctrl</kbd> while clicking sortable headers; <kbd>Shift</kbd>+click removes sort from that column.
+
+Programmatic sort:
+
+```tsx
+gridRef.current?.sortByColumn('taskName', 'Ascending');
+gridRef.current?.clearSort();
+gridRef.current?.removeSortColumn('taskName');
+```
+
+Custom comparer for priority ordering (e.g., Low → Medium → High → Critical):
+
+```ts
+const sortComparer = (ref: ValueType, cmp: ValueType): number => {
+  const order: Record<string, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+  return (order[String(ref)] ?? 0) - (order[String(cmp)] ?? 0);
+};
+
+<Column field="priority" headerText="Priority" sortComparer={sortComparer} />
+```
 
 ## Tree-grid aggregates
 
-The Tree Grid honours `<Aggregates>` blocks with `AggregateModule` enabled. The enabling example shows a sum aggregate; multiple `<AggregateRow>` blocks allow several aggregate types per column. `AggregateType.Custom` lets you provide `customAggregate(data, column)` for non-standard calculations:
-For template and custom aggregate examples, see [grouping-and-aggregates.md](./grouping-and-aggregates.md).
+The tree grid honours `<Aggregates>` blocks with `AggregateModule` enabled. Aggregate types and templates work the same way as on flat grids:
 
-For Tree Grid-specific [paging modes](./treegrid/paging.md) and [DOM virtualization](./treegrid/virtualization.md), see their focused references.
+```tsx
+<Aggregates>
+  <AggregateRow>
+    <AggregateColumn field='TotalCosts' type={AggregateType.Sum}
+                     footerTemplate={footerSum} format='C2' />
+    <AggregateColumn field='TotalCosts' type={AggregateType.Min}
+                     footerTemplate={footerMin} format='C2' />
+    <AggregateColumn field='TotalCosts' type={AggregateType.Max}
+                     footerTemplate={footerMax} format='C2' />
+  </AggregateRow>
+</Aggregates>
+```
 
-## Observe hierarchy expansion
+Multiple `<AggregateRow>` allow several aggregate types per column. `AggregateType.Custom` lets you provide `customAggregate(data, column)` for non-standard calculations:
 
-Tree Grid exposes `onRowExpand` and `onRowCollapse` when a parent row's child records become visible or hidden. Their event arguments are `RowExpandEvent` and `RowCollapseEvent`.
+```ts
+const customAverage = (data: object[] | { result: object[] }, column: AggregateColumnProps) => {
+  const items = Array.isArray(data) ? data : (data as { result: object[] }).result ?? [];
+  return items.filter((it) => it[column.field as keyof T] === 'Approved').length;
+};
 
-Use handlers such as `onRowExpand={(args: RowExpandEvent) => console.log(args.data)}` and `onRowCollapse={(args: RowCollapseEvent) => console.log(args.data)}` on the Tree Grid. Import `RowExpandEvent` and `RowCollapseEvent` from `@syncfusion/react-grid`; use the application's row fields when reading `args.data`.
+<AggregateColumn field="approved" type={AggregateType.Custom} customAggregate={customAverage} />
+```
+
+## Tree grid with paging
+
+Combine with `PagerModule`:
+
+```tsx
+const [pageSettings] = useState<PageSettings>({ enabled: true, pageSize: 20, pageCount: 4 });
+
+<Grid
+  pageSettings={pageSettings}
+  isTreeMode={true}
+  modules={{ TreeDataModule, PagerModule }}
+/>
+```
 
 ## Constraints & guardrails
 

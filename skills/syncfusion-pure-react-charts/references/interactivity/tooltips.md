@@ -34,7 +34,6 @@ The Pure React `ChartTooltipProps` API documents:
 
 - `enable`: enables tooltips; default `false`
 - `shared`: combines points with the same X value; default `false`
-- `split`: shows one tooltip per visible series at the hovered X value, each next to its point; Cartesian only; default `false`
 - `format`: formats tooltip content; default `''`
 - `formatter`: transforms generated tooltip text; default `null`
 - `template`: renders custom JSX; default `null`
@@ -258,14 +257,6 @@ const tooltipTemplate = (
 - `pointIndex`
 
 Keep templates compact and avoid interactive elements that interfere with chart pointer behavior.
-
-## Split tooltip
-
-Set `split={true}` to show a separate tooltip for every visible series that has a point at the hovered X value. Each tooltip is positioned next to its point. It applies to Cartesian charts only.
-
-```tsx
-<ChartTooltip enable={true} split={true} />
-```
 
 ## Tooltip appearance
 
@@ -573,9 +564,9 @@ border={{
 
 Use `color`, `width`, and `dashArray`.
 
-### Follow-pointer and fixed location
+### Unsupported follow-pointer property
 
-`followPointer` is supported (see Pointer-following tooltip). It is ignored when an explicit `location` is set.
+Do not use `followPointer`. Use the documented nearest-point and fixed-location options.
 
 ### Wrong formatter context
 
@@ -601,7 +592,7 @@ Before returning a tooltip implementation:
 10. Use only `color`, `width`, and `dashArray` in `border`.
 11. Use `fontSize`, not `size`, in `textStyle`.
 12. Keep opacity values between `0` and `1`.
-13. Use `followPointer` for pointer tracking and `showNearestTooltip`/`showNearestPoint` for nearest-point behavior.
+13. Use `showNearestTooltip` and `showNearestPoint` instead of `followPointer`.
 14. Use only `Move` or `Click` for `fadeOutMode`.
 15. Keep `ChartCrosshairTooltip` separate from regular point tooltips.
 16. Do not mix EJ2 object-style configuration with Pure React components.
